@@ -45,5 +45,23 @@ Local screenshots and the downloaded backup are in ignored `output/playwright/`;
 - This port’s browser export check covers JSON. GLB and 3MF exporters are unchanged; no new browser geometry-export claim is made. Room scenery and floor equipment have upstream export-specific exclusions.
 - No real equipment measurements, installation, capacity or safe clearance were verified. Ceiling height, placements and installed states remain provisional. Ares capacity, QuickDraw final capacity/add-ons, J-cup/roller variants, exact storage horns, and installation details remain unresolved as documented in `ASSUMPTIONS.md`.
 - Unsupported exact accessories remain inventory-only. Five modeled cable accessories remain linked but unplaced because no storage panel/location is specified.
-- Purchase inventory is fixed source data; JSON backups contain the editable scene/history, not an editable inventory database. Browser storage is per origin/profile and is not encrypted or an account backup.
-- No workout planning or exercise-specific setup model is implemented.
+- Purchase inventory is fixed source data, not an editable inventory database. Browser storage is per origin/profile and is not encrypted or an account backup.
+- At the foundation milestone, no workout planning or exercise-specific setup model was implemented. The follow-up below adds setups.
+
+## Exercise setups and compact viewer follow-up — 2026-11-01
+
+Normal room now remains separate from exercise setups and purchase inventory. Existing drafts migrate into Normal room; setups store validated equipment adjustments and follow unchanged fields from the latest normal room. The two starter examples are Incline dumbbell press and High cable position. JSON backups include the workspace plus the active session. Side panels start hidden, equipment selection opens the inspector, deselection closes it, the inventory drawer scrolls, and the dimensions overlay is removed.
+
+Current checks:
+
+- Full `npm test`: **1,448 passed, 0 failed, 0 skipped**, in **424.03 seconds**. After that run started, added one storage edge-case regression and changed the workspace-presence check; the final focused run passed **66 tests**, including all home-gym, builder-store, history and mobile-shell tests. The full suite was not repeated for that final one-line storage fix.
+- Final `npm run build`, including typecheck: passed. Existing Manifold externalization and large-chunk warnings remain.
+- New coverage checks exact normal-room/history restoration, independent setup adjustments, reload recovery, normal-room changes flowing through unmodified fields, structural-edit rejection, retained attachment/cable controls, creating setups, workspace JSON round-trip, atomic storage failure, draft migration, missing equipment, invalid imports, named-scene loading, and retention when all named configurations and the recovery draft are absent.
+- Browser checks used the production preview on `127.0.0.1:4175` via CUA. At **1440 × 900**, verified both side panels closed, the dimensions overlay absent, the setup drawer toggling, and its content scrolling (754 px viewport / 2466 px content). Selecting the bench opened its inspector; deselection closed it.
+- At the browser’s native **679 × 774** view, selected Incline dumbbell press and inspected **45° backrest / 8° seat**. Switched to High cable position, reloaded, and inspected the **1487.4 mm** cable trolley control. Returning to Normal room restored the user’s prior **30° backrest / 0° seat**. Desktop viewport override was reset after testing.
+- Downloaded the workspace JSON, independently inspected its two setups and normal bench value, switched to the incline example, then imported that backup. The selector returned to Normal room with both examples retained. Browser console showed no errors or warnings.
+- Reviewed the changed React components using the React best-practices checklist. No dependencies were added. Whitespace checked using `git -c core.whitespace=-indent-with-non-tab diff --check` to retain the repository’s existing space indentation.
+
+Logs: `/tmp/home-gym-setups-full-tests.log`, `/tmp/home-gym-setups-regression.log`, `/tmp/home-gym-setups-build.log`. Desktop screenshot: ignored `output/playwright/home-gym-compact-desktop.png`.
+
+Limitations: examples are provisional visual configurations, not verified exercise instructions. Handle selection, working positions, safe clearances and installation remain unspecified/unverified. Setups adjust existing equipment; room/structure changes and adding/removing equipment require Normal room. Incompatible setups must be recreated after removing/replacing their adjusted equipment. Setup adjustments persist across switches, but setup undo history restarts on reentry; normal-room history remains intact. There is no setup rename/delete UI or workout planner yet. Physical touch devices and Safari were not tested in this follow-up. Earlier foundation limitations still apply unless explicitly superseded here.

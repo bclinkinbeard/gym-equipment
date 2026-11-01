@@ -1,4 +1,5 @@
-import { ROOM_SIZE_NOTE } from '../home-gym/config.ts';
+import { panelPrefs } from '../components/MobileShell/shell-state.ts';
+import { SetupSwitcher } from '../home-gym/SetupSwitcher.tsx';
 import { HomeGymPanel } from '../home-gym/HomeGymPanel.tsx';
 import { HistoryTimeline } from '../components/HistoryTimeline.tsx';
 import { CommandPalette } from '../components/CommandPalette/CommandPalette.tsx';
@@ -234,14 +235,12 @@ const SHEET_TABS: readonly SheetTab[] = [
   { id: "room", label: "Room", panel: "inspector", icon: TAB_ICONS.room },
   { id: "outliner", label: "Outliner", icon: TAB_ICONS.outliner },
 ];
-function StageCaption({ store }: { store: BuilderStore }) {
-  const { viewing, dimensions } = useStoreSelector(store, s => ({ viewing: s.timeline.viewing, dimensions: s.dimensions }), shallowEqual);
-  return (
-    <div className="stage-caption">
-      <span className="eyebrow">{viewing ? "Viewing history · edits apply to latest" : "Home gym · approximate layout"}</span>
-      <div id="dimensions">{dimensions}</div><p className="home-canvas-note">{ROOM_SIZE_NOTE}</p>
-    </div>
-  );
+
+function ContextualInspector({ store }: { store: BuilderStore }) {
+  const selected = useStoreSelector(store, state => state.selected);
+  const room = useStoreSelector(store, state => state.roomInspector);
+  useEffect(() => { panelPrefs.set({ ...panelPrefs.get(), right: !!selected || room }); }, [selected, room]);
+  return null;
 }
 function PartsCount({ store }: { store: BuilderStore }) {
   return <>{useStoreSelector(store, s => s.resolved.length)}</>;
@@ -325,7 +324,7 @@ export default function BuilderPage() {
     store,
     scene: () => controller.current,
     view: mode => { setView(mode); controller.current?.fit(mode); },
-    saveJSON: () => download(new Blob([store.exportJSON()], { type: "application/json" }), "home-gym.json"),
+    saveJSON: () => download(new Blob([store.exportHomeGymJSON()], { type: "application/json" }), "home-gym.json"),
     loadJSON: () => importFile.current?.click(),
     openGyms: () => { void navigateRef.current({ to: "/gyms" }); },
     exportFile: format => requestExport(format),
@@ -407,7 +406,7 @@ export default function BuilderPage() {
                   file = input.files?.[0];
                 if (!file) return;
                 try {
-                  store.importJSON(await file.text());
+                  await store.importHomeGymJSON(await file.text());
                 } catch (error) {
                   store.status(
                     `Could not load design: ${error instanceof Error ? error.message : String(error)}`,
@@ -423,7 +422,7 @@ export default function BuilderPage() {
         <main className="stage">
           <div id="viewport" ref={viewport} />
           <ViewControls store={store} view={view} fit={fit} />
-          <StageCaption store={store} />
+          <SetupSwitcher store={store} />
           <div className="stage-actions">
             <button id="fit" onClick={() => fit()}>
               Fit view
@@ -442,6 +441,7 @@ export default function BuilderPage() {
             <WarningsButton api={api} />
           </div>
           <PanelToggles shell={shell} />
+          <ContextualInspector store={store} />
           <PlacementHint store={store} />
           {/* Floating overlay slot (#203): overlays over the canvas (e.g. the selection action bar) mount here. The slot
            * ignores pointer events and its children receive them; on phones it ends above the sheet. */}

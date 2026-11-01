@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { shallowEqual, useStoreSelector } from "../state/use-store.ts";
 import type { BuilderStore } from "../state/builder-store.ts";
 export function ConfigManager({ store }: { store: BuilderStore }) {
-  const state = useStoreSelector(store, s => ({ configs: s.configs, activeId: s.activeId, dirty: s.dirty, storageReady: s.storageReady, storageError: s.storageError, draftAvailable: s.draftAvailable }), shallowEqual);
+  const state = useStoreSelector(store, s => ({ setupActive: !!s.exerciseWorkspace?.activeSetupId || s.setupBusy, configs: s.configs, activeId: s.activeId, dirty: s.dirty, storageReady: s.storageReady, storageError: s.storageError, draftAvailable: s.draftAvailable }), shallowEqual);
   const [name, setName] = useState("My rack");
   const [busy, setBusy] = useState(false);
   const savedName = state.configs.find((c) => c.id === state.activeId)?.name;
@@ -21,7 +21,8 @@ export function ConfigManager({ store }: { store: BuilderStore }) {
     <details className="config-manager">
       {/* The unsaved marker shrinks to a dot on narrow tablet toolbars (#215), so the summary never wraps. */}
       <summary>Configurations{state.dirty && <span className="config-unsaved" title="Unsaved changes"> • Unsaved</span>}</summary>
-      <fieldset disabled={busy || !state.storageReady}>
+      {state.setupActive && <p>Return to Normal room to manage full-scene configurations.</p>}
+      <fieldset disabled={busy || !state.storageReady || state.setupActive}>
         {state.storageError && <p role="alert">{state.storageError}</p>}
         <label>
           Saved configuration

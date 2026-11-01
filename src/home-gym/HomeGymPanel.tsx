@@ -1,3 +1,4 @@
+import { ExerciseSetupsPanel } from './ExerciseSetupsPanel.tsx';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { BuilderStore } from '../state/builder-store.ts';
@@ -8,12 +9,15 @@ import { ASSUMPTIONS, INVENTORY, INVENTORY_PROVENANCE, PLATE_COUNT, PLATE_TOTAL,
 export function HomeGymPanel({ store }: { store: BuilderStore }) {
   const doc = useStoreSelector(store, s => s.doc);
   const room = roomOf(doc);
+  const exerciseActive = useStoreSelector(store, state => !!state.exerciseWorkspace?.activeSetupId);
+  const setupBusy = useStoreSelector(store, state => state.setupBusy);
   const [message, setMessage] = useState('');
   const inspect = (id: string) => { store.select(id); };
   return <section className="home-gym-panel" aria-label="My gym inventory">
     <div className="home-kicker">PRIVATE · ON THIS DEVICE</div>
     <h1>My home gym</h1>
     <p className="home-intro">Your equipment. A layout to refine.</p>
+    <ExerciseSetupsPanel store={store} />
     <div className="home-provisional"><strong>{ROOM_SIZE_NOTE}</strong><span>All placements and installed states are assumed.</span></div>
     <form className="home-room" key={`${room.left + room.right}-${room.back + room.front}-${room.height}`} onSubmit={e => {
       e.preventDefault(); const data = new FormData(e.currentTarget);
@@ -21,12 +25,13 @@ export function HomeGymPanel({ store }: { store: BuilderStore }) {
       store.act(() => store.setRoom({ left: width * room.left / (room.left + room.right), right: width * room.right / (room.left + room.right), back: length * room.back / (room.back + room.front), front: length * room.front / (room.back + room.front), height }));
       setMessage(store.getSnapshot().error ? store.getSnapshot().status : 'Room dimensions updated locally.');
     }}>
-      <div className="home-room-inputs">
+      <fieldset className="home-room-inputs" disabled={exerciseActive || setupBusy}>
         <label>Length (mm)<input name="length" type="number" min="2400" max="20000" step="0.1" required defaultValue={room.back + room.front} /></label>
         <label>Width (mm)<input name="width" type="number" min="1200" max="30000" step="0.1" required defaultValue={room.left + room.right} /></label>
         <label>Ceiling (mm)<input name="height" type="number" min="2100" max="6000" step="1" required defaultValue={room.height} /></label>
-      </div>
-      <button type="submit">Apply room dimensions</button>
+      </fieldset>
+      <button type="submit" disabled={exerciseActive || setupBusy}>Apply room dimensions</button>
+      {exerciseActive && <p className="home-help">Return to Normal room to edit the room.</p>}
       {message && <p role="status">{message}</p>}
     </form>
     <p className="home-help">Select equipment to inspect. Drag to move; R rotates. On touch, long-press to move. Use Top for planning.</p>

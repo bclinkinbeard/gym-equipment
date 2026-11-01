@@ -1,3 +1,4 @@
+import { parseExerciseWorkspace, type ExerciseWorkspace } from '../home-gym/exercise-setups.ts';
 import { cleanDocument, validateTimeline, type TimelineData } from './history.ts';
 import type { RackDoc } from "../../rack-generator/types.ts";
 export interface StorageLike {
@@ -11,6 +12,7 @@ export interface SavedConfig {
   timeline?: TimelineData;
 }
 export interface ConfigCollection {
+  exerciseWorkspace?: ExerciseWorkspace;
   configs: SavedConfig[];
   activeId: string | null;
   draft: RackDoc | null;
@@ -74,6 +76,7 @@ export class LocalConfigStorage implements ConfigStorage {
       };
     });
     return {
+      ...("exerciseWorkspace" in value ? { exerciseWorkspace: parseExerciseWorkspace(value.exerciseWorkspace) } : {}),
       configs,
       activeId: configs.some((c) => c.id === data.activeId)
         ? data.activeId

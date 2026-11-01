@@ -26,15 +26,37 @@
 .home-gym-panel li p { margin: 4px 0; }
 .home-gym-panel li a { text-decoration: underline; }
 .home-credit { margin-top: 20px; }
-.home-canvas-note { font-size: 11px; color: #68614a; max-width: 290px; }
-/* Keep the longer uncertainty caption clear of the upstream bottom toolbar. */
-.builder-page:not([data-layout^=phone]) .stage-caption { top: 14px; bottom: auto; max-width: 280px; }
-.builder-page .home-canvas-note { margin: 5px 0 0; }
-.builder-page[data-layout^=phone] .stage-caption { height: auto; max-width: 230px; display: block; padding: 7px 10px; border-radius: 10px; }
-.builder-page[data-layout^=phone] .home-canvas-note { max-width: 210px; font-size: 10px; }
 @media (min-width: 701px) and (max-width: 1400px) {
   .builder-page:not([data-layout^=phone]) .view-controls { bottom: 64px; }
 }
-.builder-page:not([data-layout^=phone]) .status-bar { top: 100px; bottom: auto; max-width: 280px; }
 /* Off-screen sheet content must scroll inside its panel, never scroll the fixed app shell. */
 .builder-page[data-layout^=phone], .builder-page[data-layout^=phone] .builder-shell { overflow: clip; }
+
+/* The normal room and exercise adjustments are separate, persistent modes. */
+.exercise-setups { margin: 14px 0 18px; padding: 14px; border: 1px solid #9ab5a3; border-radius: 12px; background: #edf3ec; }
+.home-gym-panel .exercise-setups h2 { font-size: 17px; text-transform: none; letter-spacing: -.3px; margin: 8px 0; }
+.setup-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 650; color: #375340; }
+.setup-heading small { font-weight: 400; }
+.exercise-setups p { font-size: 12px; margin: 8px 0 12px; }
+.setup-choices { display: grid; gap: 7px; }
+.builder-page .setup-choices button { width: 100%; text-align: left; white-space: normal; border: 1px solid #c1cec2; background: white; padding: 11px; }
+.builder-page .setup-choices button[aria-pressed=true] { background: #294c38; color: white; border-color: #294c38; }
+.setup-choices small { display: block; font-size: 11px; margin: 4px 0; }
+.exercise-setups .setup-note { padding-left: 9px; border-left: 2px solid #8ba591; }
+.exercise-setups form { margin-top: 14px; display: grid; gap: 7px; }
+.exercise-setups label { display: grid; gap: 5px; font-size: 11px; }
+.exercise-setups input { min-width: 0; width: 100%; padding: 9px; border-radius: 5px; background: white; border: 1px solid #c1cec2; }
+.exercise-setups [role=alert] { color: #8a2c21; }
+.home-room-inputs { border: 0; padding: 0; }
+
+/* Compact mode switching replaces the dimensions overlay. */
+.setup-switcher { position: absolute; z-index: 7; top: 76px; left: var(--gap); width: min(300px, calc(100% - 24px)); padding: 5px; border-radius: 12px; background: var(--glass-strong); box-shadow: var(--shadow-panel); }
+.setup-switcher-row { display: flex; gap: 4px; align-items: center; }
+.builder-page .setup-switcher select { flex: 1; min-width: 0; width: 100%; padding: 9px; border: 0; background: transparent; font-size: 13px; }
+.builder-page .setup-switcher button { flex: none; width: 34px; height: 36px; padding: 0; font-size: 19px; border-radius: 8px; }
+.setup-switcher p { font-size: 12px; margin: 8px; color: #8a2c21; }
+.builder-page:not([data-layout^=phone]) .catalog-panel { top: 134px; padding-top: 12px; display: block; overflow-y: auto; overscroll-behavior: contain; }
+.builder-page:not([data-layout^=phone]) .catalog-panel > * { flex-shrink: 0; }
+.builder-page:not([data-layout^=phone]) .brand { background: var(--glass-strong); }
+.builder-page:not([data-layout^=phone]) .status-bar { top: auto; bottom: 64px; }
+.builder-page[data-layout^=phone] .setup-switcher { top: 8px; left: 84px; width: calc(100% - 92px); }

@@ -30,7 +30,7 @@ Differences from the donor:
 
 The purchase specification is the owner-supplied inventory captured by donor commit `14bf171`, not independently verified receipts or installation measurements. `src/home-gym/config.ts` preserves purchase quantities, model coverage and unresolved Ares capacity, QuickDraw capacity, J-cup/roller variants and installation details. `ASSUMPTIONS.md` distinguishes those facts from visualization settings.
 
-Purchased inventory describes ownership. `RackDoc` and its saved configurations describe the editable normal room layout and equipment settings. Future exercise-specific setups should reference inventory and preserve the normal layout as a separate concept. This foundation adds no workout planning or exercise-setup schema.
+Purchased inventory describes ownership. `RackDoc` and its saved configurations describe the editable normal room layout and equipment settings. A subsequent change adds exercise setups as validated equipment adjustments layered onto that normal room, with separate local persistence and JSON backup. Two editable examples and a compact switcher are included. This is additional work beyond the donor; no workout planner is implemented. Side panels are now hidden until needed, the inventory panel scrolls, and the dimensions overlay is removed.
 
 ## Current license inspection
 

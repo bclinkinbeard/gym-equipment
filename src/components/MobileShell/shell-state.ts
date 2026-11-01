@@ -106,24 +106,18 @@ export const stepSnap = (snap: SheetSnap, direction: 1 | -1): SheetSnap =>
 
 export interface PanelPrefs { left: boolean; right: boolean; timeline: boolean }
 const PANELS = ['left', 'right', 'timeline'] as const;
-/** Tablet layout in portrait (#215): an iPad on its side edge. The canvas is narrow there, so the parts panel starts
- * collapsed ("Add parts" moves to the top bar); the inspector stays. Studio: the timeline starts collapsed everywhere
- * until asked for (the History toggle). */
+/** Home gym: both sidebars start collapsed; selecting equipment reveals its inspector. */
 export const PORTRAIT_TABLET = '(orientation: portrait) and (min-width: 761px) and (max-width: 1200px)';
-export const defaultPanels = (portraitTablet: boolean): PanelPrefs => ({ left: !portraitTablet, right: true, timeline: false });
+export const defaultPanels = (_portraitTablet: boolean): PanelPrefs => ({ left: false, right: false, timeline: false });
 /** Only panels the user has toggled are stored, so the defaults can follow the orientation for the rest. */
-const PANELS_KEY = 'bos-strength-panels-v2', LEGACY_PANELS_KEY = 'bos-strength-panels-v1';
+const PANELS_KEY = 'home-gym-panels-v1';
 const storage = () => { try { return window.localStorage; } catch { return undefined; } };
 export const panelPrefs = createAtom<Partial<PanelPrefs>>(() => {
   const chosen: Partial<PanelPrefs> = {};
   try {
     const saved = JSON.parse(storage()?.getItem(PANELS_KEY) ?? 'null');
     if (saved && typeof saved === 'object') for (const k of PANELS) { if (typeof saved[k] === 'boolean') chosen[k] = saved[k]; }
-    else {
-      // v1 stored all three panels on any toggle; only its hidden panels are certain choices (everything began shown).
-      const legacy = JSON.parse(storage()?.getItem(LEGACY_PANELS_KEY) ?? 'null');
-      if (legacy && typeof legacy === 'object') for (const k of PANELS) if (legacy[k] === false) chosen[k] = false;
-    }
+
   } catch { /* Unreadable prefs: use the defaults. */ }
   return chosen;
 });

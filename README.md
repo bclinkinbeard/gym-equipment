@@ -12,21 +12,25 @@ Node 22.12+ (port verified with Node 26.11.1). The server binds to loopback. No 
 
 ## Use
 
-The app opens to your PR-5000 / Ares 2.0, AB-5200 2.0, two QuickDraws, Colorado bar, 14 plates and supported rack accessories. The inventory panel separates fixed purchase facts from editable scene contents, model defaults and unresolved accessories.
+The app opens to your PR-5000 / Ares 2.0, AB-5200 2.0, two QuickDraws, Colorado bar, 14 plates and supported rack accessories. Both sidebars start hidden and the dimensions overlay is removed. Select equipment to open its inspector; deselect to close it. The layout selector’s **⋯** opens setup management and the scrollable inventory panel, which separates fixed purchase facts from editable scene contents, model defaults and unresolved accessories.
 
 - Change length, width and ceiling in **My home gym**; **Room** opens finishes and individual wall distances. The room starts at your approximate 21′6″ × 18′6″ (6553.2 × 5638.8 mm); ceiling height remains provisionally 2700 mm.
 - Select equipment in the scene or inventory. Drag floor equipment to move; R rotates. The inspector also provides X/Z and rotation fields. On touch, long-press to pick up; the bottom sheet contains inventory, inspector and room controls.
 - Orbit by dragging empty space; zoom with scroll/pinch. **Top** gives a planning view; **3D** returns to orbit. Keyboard 1–4 selects views.
-- Edits autosave as a local recovery draft and reopen automatically. The **⋯ → Configurations** menu saves named versions. **Save JSON / Load JSON** backs up or transfers validated scenes and history. **Export → GLB** exports scene geometry; room finishes are upstream scenery and not all are included in geometry exports.
+- Edits autosave locally and reopen automatically. The toolbar’s **⋯ → Configurations** menu saves named normal-room versions. **Save JSON / Load JSON** backs up or transfers the normal room, every exercise setup and the active editing session. Older scene/session files and the starter still import while in Normal room. **Export → GLB** exports scene geometry; room finishes are upstream scenery and not all are included in geometry exports.
 - The rack remains an upstream graph of components; its editor moves individual posts/attachments rather than rotating the whole Ares assembly as one rigid object. Floor equipment supports movement and rotation.
 - **Upstream parts editor** expands the retained parts catalog, categories, rack presets and example layouts. Bench angles, mounting holes, safeties, cable trolley positions, finishes and equipment placement remain editable wherever the underlying model supports them.
 - Purchased quantities remain in the inventory even if you deliberately edit/remove their scene representations. Unsupported exact accessory variants stay listed; existing cable model viewers are linked without inventing unpurchased storage furniture.
 
-## Foundation and future direction
+## Normal room and exercise setups
 
-The intended direction is a workout-focused app that shows how to configure the actual equipment for an exercise. This milestone establishes the equipment and room foundation only; workout planning is not implemented.
+Use the compact **Current layout** selector to switch between **Normal room**, **Incline dumbbell press** (45° backrest, 8° seat), and **High cable position** (1487.4 mm cable trolley, flat bench). The **↩** button returns to Normal room. These are editable visualization examples, not verified exercise instructions; handles and working positions are unspecified.
 
-Keep three concepts separate: purchased inventory (ownership and provenance), the normal room layout (editable scene and saved configurations), and future exercise-specific setups (configuration instructions referencing equipment). Changing a scene or importing an upstream example does not change the purchase inventory. No exercise-setup schema is introduced yet.
+To make another setup, open the layout selector’s **⋯**, enter a name, and select **Save as new setup** before adjusting equipment. Changes then belong to that setup and autosave. Switching captures your edits and preserves the normal room. Existing browser drafts become the initial normal room without resetting your work.
+
+Inventory records ownership and provenance. Normal room stores the room, equipment structure and everyday layout. Each setup stores adjustments to existing equipment: bench angles, cable settings, attachment mounts, plate loads and temporary floor positions/rotations. Fields you change override the normal room; other values follow later normal-room edits. Return to Normal room to add/remove equipment, change rack structure, resize the room or change room finishes. A setup whose adjusted equipment was removed or replaced cannot open; recreate it for the current equipment.
+
+Normal-room undo history is preserved across switches. Setup adjustments persist, but their undo history starts fresh when you leave and reenter; reloading the active setup preserves its current session history. The JSON backup format is `home-gym-workspace` version 1. Named normal-room configurations remain separate from setups. No workout scheduling, exercise library, sets/reps or guided exercise sequence is implemented.
 
 This fork preserves upstream Git history. The home customizations were ported from read-only donor `gym-twin` commit `14bf171` onto upstream baseline `fa7f0ea541065203f19155d227f39a192f8cf178`. See [UPSTREAM.md](UPSTREAM.md) for the comparison and differences. CI verifies tests/builds only; automatic deployment was removed. Package `private: true` prevents npm publication; it does not set repository visibility.
 

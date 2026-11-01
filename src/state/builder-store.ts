@@ -1,3 +1,4 @@
+import { applyExerciseSetup, updateExerciseWorkspace, parseExerciseWorkspace, type ExerciseWorkspace, NORMAL_ROOM_REQUIRED } from '../home-gym/exercise-setups.ts';
 import { HomeGymStorage } from '../home-gym/storage.ts';
 import { DocumentHistory, cleanDocument, diffDocuments, applyOps, parseSession, describeChange, sameValue, type TimelineData, type TimelineSnapshot, type HistoryMetadata, type HistoryMark, type HistoryEntry, type SessionDocument } from './history.ts';
 import { systemProposal } from '../../rack-generator/system-proposal.ts';
@@ -51,6 +52,8 @@ import type {
 } from "../../rack-generator/types.ts";
 export type CatalogPart = Omit<PartDefinition, "build">;
 export interface BuilderSnapshot {
+  exerciseWorkspace: ExerciseWorkspace | null;
+  setupBusy: boolean;
   inputRevision: number;
   timeline: TimelineSnapshot;
   configs: SavedConfig[];
@@ -136,6 +139,7 @@ export class BuilderStore {
       status = "Preparing your workspace…",
       error = false;
     this.state = {
+      exerciseWorkspace: null, setupBusy: false,
       inputRevision: 0,
       timeline: this.journal.snapshot(0),
       configs: [],
@@ -180,6 +184,7 @@ export class BuilderStore {
           (c) => c.id === collection.activeId,
         );
         this.patch({
+          exerciseWorkspace: collection.exerciseWorkspace ?? null,
           configs: collection.configs,
           activeId: collection.activeId,
           draftAvailable: !!collection.draft,
@@ -189,6 +194,10 @@ export class BuilderStore {
           if (this.restoreDraftOnOpen && collection.draft) {
             this.replaceWorking(collection.draft, collection.draftTimeline);
             this.patch({ dirty: this.isDirty(), draftAvailable: false });
+          } else if (collection.exerciseWorkspace) {
+            const workspace = collection.exerciseWorkspace;
+            if (workspace.activeSetupId) this.replaceWorking(applyExerciseSetup(workspace.normal.doc, workspace.setups.find(s => s.id === workspace.activeSetupId)!));
+            else this.replaceWorking(workspace.normal.doc, workspace.normal.timeline);
           } else if (saved) this.replaceWorking(saved.doc, saved.timeline);
         }
       })
@@ -263,6 +272,7 @@ export class BuilderStore {
       const next = update(this.collection);
       await this.repository.write(structuredClone(next));
       this.collection = next;
+      if (next.exerciseWorkspace) this.patch({ exerciseWorkspace: next.exerciseWorkspace });
       this.patch({ configs: next.configs, storageError: null });
     });
     this.writes = operation.catch(() => {
@@ -325,7 +335,7 @@ export class BuilderStore {
       // Read the working copy at write time so queued edits coalesce into one write.
       this.draftQueued = false;
       const dirty = this.isDirty();
-      return { ...current, draft: dirty ? this.committedDoc() : null, draftTimeline: dirty ? structuredClone(this.journal.data) : undefined };
+      return { ...current, ...this.workspaceForStorage(), draft: dirty ? this.committedDoc() : null, draftTimeline: dirty ? structuredClone(this.journal.data) : undefined };
     }).catch(() => {
       this.draftQueued = false;
     });
@@ -341,9 +351,10 @@ export class BuilderStore {
     await this.mutateStorage((current) => {
       const config = { id, name: name.trim(), doc, timeline };
       return {
+        ...current, ...this.workspaceForStorage(),
         configs: [...current.configs.filter((c) => c.id !== id), config],
         activeId: id,
-        draft: null,
+        draft: null, draftTimeline: undefined,
       };
     });
     this.patch({
@@ -356,12 +367,14 @@ export class BuilderStore {
     if (this.state.dirty) this.autosave();
   };
   load = async (id: string) => {
+    this.requireNormalRoom();
     await this.ready;
     const config = this.collection.configs.find((c) => c.id === id);
     if (!config) throw new Error("Configuration not found.");
     await this.mutateStorage((current) => ({ ...current, activeId: id }));
     this.replaceWorking(config.doc, config.timeline);
     this.patch({ activeId: id, draftAvailable: !!this.collection.draft });
+    if (this.state.exerciseWorkspace) this.autosave();
   };
   rename = async (id: string, name: string) => {
     if (!name.trim()) throw new Error("Enter a configuration name.");
@@ -414,6 +427,73 @@ export class BuilderStore {
     });
   }
   getAppliedDoc = () => structuredClone(this.appliedDoc);
+  private requireNormalRoom() {
+    if (this.state.setupBusy || this.state.exerciseWorkspace?.activeSetupId) throw new Error(NORMAL_ROOM_REQUIRED);
+  }
+  private workspaceForStorage() {
+    const workspace = this.state.exerciseWorkspace;
+    return workspace ? { exerciseWorkspace: updateExerciseWorkspace(workspace, { doc: this.committedDoc(), timeline: structuredClone(this.journal.data) }) } : {};
+  }
+  /** Atomically persist the departing mode and destination before replacing the editor's undo history. */
+  switchExerciseSetup = async (id: string | null) => {
+    await this.ready;
+    if (this.state.setupBusy) return;
+    this.endGesture();
+    const workspace = this.workspaceForStorage().exerciseWorkspace;
+    if (!workspace) throw new Error('Exercise setups are unavailable.');
+    const setup = id === null ? null : workspace.setups.find(s => s.id === id);
+    if (id !== null && !setup) throw new Error('Exercise setup not found.');
+    const doc = setup ? applyExerciseSetup(workspace.normal.doc, setup) : workspace.normal.doc;
+    const timeline = setup ? undefined : workspace.normal.timeline;
+    this.patch({ setupBusy: true });
+    this.cancelDraftTimers(); this.draftDue = false;
+    try {
+      await this.mutateStorage(current => ({ ...current, exerciseWorkspace: { ...workspace, activeSetupId: id }, draft: doc, draftTimeline: timeline }));
+      this.replaceWorking(doc, timeline);
+      this.patch({ draftAvailable: false, dirty: true });
+    } finally { this.patch({ setupBusy: false }); }
+  };
+  saveExerciseSetup = async (name: string) => {
+    await this.ready;
+    if (!name.trim()) throw new Error('Enter a setup name.');
+    if (this.state.setupBusy) return;
+    this.endGesture();
+    const workspace = this.workspaceForStorage().exerciseWorkspace;
+    if (!workspace) throw new Error('Exercise setups are unavailable.');
+    const id = crypto.randomUUID();
+    const setup = { id, name: name.trim(), note: 'Your equipment settings and temporary positions.', base: structuredClone(workspace.normal.doc), doc: this.getAppliedDoc() };
+    applyExerciseSetup(workspace.normal.doc, setup);
+    this.patch({ setupBusy: true }); this.cancelDraftTimers(); this.draftDue = false;
+    try {
+      await this.mutateStorage(current => ({ ...current, exerciseWorkspace: { ...workspace, setups: [...workspace.setups, setup], activeSetupId: id }, draft: setup.doc, draftTimeline: undefined }));
+      this.replaceWorking(setup.doc);
+      this.patch({ dirty: true, draftAvailable: false });
+    } finally { this.patch({ setupBusy: false }); }
+  };
+  /** UI backups include the protected normal room, all setups, and the active editing session. */
+  exportHomeGymJSON = () => {
+    this.materializeGesture();
+    const workspace = this.workspaceForStorage().exerciseWorkspace;
+    return workspace ? JSON.stringify({ format: 'home-gym-workspace', version: 1, workspace, session: JSON.parse(this.exportJSON()) }, null, 2) : this.exportJSON();
+  };
+  importHomeGymJSON = async (text: string) => {
+    const input = JSON.parse(text);
+    if (input?.format !== 'home-gym-workspace') { this.importJSON(text); return; }
+    await this.ready;
+    if (this.state.setupBusy) throw new Error('Wait for the layout switch to finish.');
+    if (input.version !== 1) throw new Error('Unsupported home gym backup version.');
+    const workspace = parseExerciseWorkspace(input.workspace);
+    const session = parseSession(input.session);
+    // The active session must belong to the declared mode; never let a backup overwrite a protected normal room.
+    const expected = workspace.activeSetupId ? applyExerciseSetup(workspace.normal.doc, workspace.setups.find(s => s.id === workspace.activeSetupId)!) : workspace.normal.doc;
+    if (diffDocuments(expected, session.doc).length) throw new Error('Backup session does not match its active layout.');
+    this.endGesture(); this.patch({ setupBusy: true }); this.cancelDraftTimers(); this.draftDue = false;
+    try {
+      await this.mutateStorage(current => ({ ...current, exerciseWorkspace: workspace, draft: session.doc, draftTimeline: session.timeline }));
+      this.replaceWorking(session.doc, session.timeline);
+      this.patch({ dirty: true, draftAvailable: false });
+    } finally { this.patch({ setupBusy: false }); }
+  };
   exportJSON = () => (this.materializeGesture(), JSON.stringify({ format: 'bos-strength-session', version: 1,
     doc: this.appliedDoc, timeline: this.journal.data } satisfies SessionDocument, null, 2));
   /** Callback edits run against the applied document, irrespective of the displayed view. */
@@ -482,6 +562,7 @@ export class BuilderStore {
     if (save) this.scheduleDraft();
   }
   commit = (input: RackDoc, metadata: HistoryMetadata = {}) => {
+    if (this.state.setupBusy) return;
     const candidate = cleanDocument(input);
     // Diff BEFORE returning to applied state: UI closures may contain an old view.
     // Owner-keyed paths preserve additions and reject edits to owners removed later.
@@ -492,6 +573,10 @@ export class BuilderStore {
     const settled = settleBarbells(doc, resolved, this.state.resolved);
     if (settled.doc === doc) this.resolvedFor.set(doc, resolved);
     doc = settled.doc;
+    if (this.state.exerciseWorkspace?.activeSetupId) {
+      try { updateExerciseWorkspace(this.state.exerciseWorkspace, { doc }); }
+      catch (error) { this.status((error as Error).message, true); return; }
+    }
     if (sameValue(doc, this.appliedDoc)) {
       if (this.state.timeline.viewing) this.publishApplied(true);
       return;
@@ -951,6 +1036,7 @@ export class BuilderStore {
       : addAccessory(doc, placing.part, target, paired);
   };
   importJSON = (text: string) => {
+    this.requireNormalRoom();
     const { doc, timeline } = parseSession(JSON.parse(text));
     if (timeline) { this.replaceWorking(doc, timeline); this.autosave(); }
     else {
@@ -966,6 +1052,7 @@ export class BuilderStore {
    * Resolves to the name the previous draft was kept under, if there was one.
    */
   openDesign = async (input: RackDoc, title: string): Promise<string | null> => {
+    this.requireNormalRoom();
     await this.ready;
     this.endGesture();
     const doc = cleanDocument(input);
@@ -979,11 +1066,12 @@ export class BuilderStore {
     const keep = !!draft && !same(draft, saved?.doc ?? createAssembly()) && !same(draft, doc);
     const keptName = keep ? `Unsaved draft (before ${title})` : null;
     await this.mutateStorage((current) => ({
+      ...current,
       configs: keep && current.draft
         ? [...current.configs, { id: crypto.randomUUID(), name: keptName!, doc: cleanDocument(current.draft), ...(current.draftTimeline ? { timeline: current.draftTimeline } : {}) }]
         : current.configs,
       activeId: null,
-      draft: null,
+      draft: null, draftTimeline: undefined,
     }));
     this.replaceWorking(doc);
     this.patch({ activeId: null, draftAvailable: false });
