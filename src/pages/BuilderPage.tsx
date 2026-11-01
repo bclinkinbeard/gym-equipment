@@ -1,5 +1,7 @@
-import { panelPrefs } from '../components/MobileShell/shell-state.ts';
-import { SetupSwitcher } from '../home-gym/SetupSwitcher.tsx';
+import { HomeGymDock } from '../home-gym/HomeGymDock.tsx';
+import { EquipmentMarkers } from '../home-gym/EquipmentMarkers.tsx';
+import { dockTargets, selectedDockTarget } from '../home-gym/dock-model.ts';
+import { panelPrefs, togglePanel, usePanelPrefs } from '../components/MobileShell/shell-state.ts';
 import { HomeGymPanel } from '../home-gym/HomeGymPanel.tsx';
 import { HistoryTimeline } from '../components/HistoryTimeline.tsx';
 import { CommandPalette } from '../components/CommandPalette/CommandPalette.tsx';
@@ -18,8 +20,7 @@ import { RackPresets } from '../components/RackPresets.tsx';
 import { structureSlots } from '../../rack-generator/topology.ts';
 import { ConfigManager } from "../components/ConfigManager.tsx";
 import { PartGallery, GalleryLauncher, CompactCatalog, BrowseCategories, openGallery } from "../components/PartGallery/index.ts";
-import { BuilderSheet, OverflowMenu, PanelToggles, isPhoneLayout, useLayoutMode, type SheetTab } from "../components/MobileShell/index.ts";
-import { TAB_ICONS } from "../components/MobileShell/tab-icons.tsx";
+import { OverflowMenu, PanelToggles } from "../components/MobileShell/index.ts";
 import { placementCopy } from "../state/placement-copy.ts";
 import {
   memo,
@@ -29,6 +30,7 @@ import {
   useState,
   useSyncExternalStore,
   type RefObject,
+  type ReactNode,
 } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { getBuilderStore, type BuilderSnapshot, type BuilderStore, type CatalogPart } from "../state/builder-store.ts";
@@ -53,6 +55,7 @@ import "../../rack-generator/builder.css";
 import "../components/history-timeline.css";
 import "../components/MobileShell/mobile-shell.css";
 import "../home-gym/home-gym.css";
+import "../home-gym/home-dock.css";
 const cleanName = (name: string) => name.replace(/^BOS STRENGTH\s*/, "");
 /** Display and search names per definitions list (computed once per worker load, shared by every component). */
 const namesCache = new WeakMap<readonly CatalogPart[], { name: (part: string) => string; lower: (part: string) => string; defaults: (part: string) => CatalogPart["defaults"] | undefined }>();
@@ -136,9 +139,11 @@ function PairControl({ store }: { store: BuilderStore }) {
 }
 /** The compact parts sidebar (#183): the gallery launcher, pairing, favourites and recent parts, rack starters and
  * category shortcuts. The full catalog lives in the parts gallery (components/PartGallery). */
-const CatalogPanel = memo(function CatalogPanel({ store }: { store: BuilderStore }) {
+const CatalogPanel = memo(function CatalogPanel({ store, children }: { store: BuilderStore; children?: ReactNode }) {
   return (
     <aside className="catalog-panel" data-sheet-panel="parts">
+      <button className="home-panel-close" aria-label="Close My gym" onClick={() => togglePanel('left')}>Close</button>
+      <details className="home-editor-tools"><summary>Editor & backups</summary>{children}</details>
       <HomeGymPanel store={store} />
       <details><summary>Upstream parts editor</summary>
       <GalleryLauncher /><PairControl store={store} />
@@ -162,88 +167,60 @@ function SelectToolButton({ store }: { store: BuilderStore }) {
 }
 const VIEW_LABEL = { iso: "3D", front: "Front", side: "Side", top: "Top" } as const;
 type BuilderView = keyof typeof VIEW_LABEL;
-/** The view buttons. On phones they fold into a compact menu behind one button that shows the current view. */
-function ViewControls({ store, view, fit }: { store: BuilderStore; view: BuilderView; fit: (mode: BuilderView) => void }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
-  return (
-    <div className="view-menu" ref={root} data-open={open || undefined}>
-      <button type="button" className="view-menu-trigger" aria-label={`View: ${VIEW_LABEL[view]}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {VIEW_LABEL[view]} <span aria-hidden="true">▾</span>
-      </button>
-      <div className="view-controls" onClick={e => { if ((e.target as Element).closest("button")) setOpen(false); }}>
-        <SelectToolButton store={store} />
-        <RoomButton store={store} />
-        {(["iso", "front", "side", "top"] as const).map((mode) => (
-          <button
-            key={mode}
-            data-view={mode}
-            aria-pressed={view === mode}
-            onClick={() => fit(mode)}
-          >
-            {VIEW_LABEL[mode]}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-/** The builder shell reaches into the safe areas (notch, home indicator) on phones; other pages keep the default. */
-function useViewportFitCover() {
-  useEffect(() => {
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
-    if (!meta || meta.content.includes("viewport-fit")) return;
-    const original = meta.content;
-    meta.content = `${original}, viewport-fit=cover`;
-    return () => { meta.content = original; };
-  }, []);
-}
 /** Studio: the parts panel and inspector float over a full-bleed canvas. Tell the scene how much of each side they
- * cover, so the model centres (and Fit view frames) in the open canvas between them. Phones use the bottom sheet. */
-function useFloatingPanelInsets(shell: RefObject<HTMLDivElement | null>, viewport: RefObject<HTMLDivElement | null>, scene: BuilderScene | null, phone: boolean) {
+ * cover, so the model centres (and Fit view frames) above the dock and between any open panels. */
+function useFloatingPanelInsets(shell: RefObject<HTMLDivElement | null>, viewport: RefObject<HTMLDivElement | null>, scene: BuilderScene | null) {
   useLayoutEffect(() => {
     const root = shell.current, canvas = viewport.current;
     if (!scene || !root || !canvas) return;
     const measure = () => {
-      if (phone) { scene.setViewInsets({ left: 0, right: 0 }); return; }
       const area = canvas.getBoundingClientRect();
       const cover = (selector: string, side: 'left' | 'right') => {
         const panel = root.querySelector<HTMLElement>(selector)?.getBoundingClientRect();
         if (!panel?.width) return 0;
         return Math.max(0, side === 'left' ? panel.right - area.left : area.right - panel.left);
       };
-      scene.setViewInsets({ left: cover('.catalog-panel', 'left'), right: cover('.inspector-panel', 'right') });
+      const dock = root.querySelector('.home-dock')?.getBoundingClientRect();
+      scene.setViewInsets({ top: 44, bottom: dock ? area.bottom - dock.top + 12 : 0, left: cover('.catalog-panel', 'left'), right: cover('.inspector-panel', 'right') });
     };
     measure();
     const resize = new ResizeObserver(measure), toggles = new MutationObserver(measure);
     resize.observe(root); resize.observe(canvas);
+    const dock = root.querySelector('.home-dock'); if (dock) resize.observe(dock);
     toggles.observe(root, { attributes: true, attributeFilter: ['data-hide-left', 'data-hide-right'] });
     return () => { resize.disconnect(); toggles.disconnect(); };
-  }, [shell, viewport, scene, phone]);
+  }, [shell, viewport, scene]);
 }
-/** Phone sheet tabs (see components/MobileShell). */
-const SHEET_TABS: readonly SheetTab[] = [
-  { id: "parts", label: "Parts", icon: TAB_ICONS.parts },
-  { id: "inspector", label: "Inspector", icon: TAB_ICONS.inspector },
-  { id: "timeline", label: "Timeline", icon: TAB_ICONS.timeline },
-  { id: "room", label: "Room", panel: "inspector", icon: TAB_ICONS.room },
-  { id: "outliner", label: "Outliner", icon: TAB_ICONS.outliner },
-];
-
 function ContextualInspector({ store }: { store: BuilderStore }) {
-  const selected = useStoreSelector(store, state => state.selected);
-  const room = useStoreSelector(store, state => state.roomInspector);
-  useEffect(() => { panelPrefs.set({ ...panelPrefs.get(), right: !!selected || room }); }, [selected, room]);
+  useEffect(() => {
+    let previous = store.getSnapshot();
+    const followSelection = () => {
+      const state = store.getSnapshot(), prefs = panelPrefs.get();
+      panelPrefs.set({ ...prefs, left: state.selected ? false : prefs.left, right: state.roomInspector || !!state.selected && !selectedDockTarget(state) });
+    };
+    followSelection();
+    // Follow selection synchronously so an explicit "Rack settings" action can open the unselected inspector.
+    return store.subscribe(() => {
+      const next = store.getSnapshot();
+      const changed = next.selected !== previous.selected || next.roomInspector !== previous.roomInspector;
+      previous = next;
+      if (changed) followSelection();
+    });
+  }, [store]);
   return null;
 }
-function PartsCount({ store }: { store: BuilderStore }) {
-  return <>{useStoreSelector(store, s => s.resolved.length)}</>;
+function ContextualSelectionBar({ store, scene }: { store: BuilderStore; scene: BuilderScene | null }) {
+  const compact = useStoreSelector(store, state => !!selectedDockTarget(state));
+  return compact ? null : <SelectionBar store={store} scene={scene} />;
+}
+function HomeNavigation({ scene, view, fit }: { scene: BuilderScene | null; view: BuilderView; fit: (mode?: BuilderView) => void }) {
+  return <div className="home-navigation" aria-label="View controls">
+    <button aria-label="Zoom out" onClick={() => scene?.zoom(1 / 1.2)}>−</button>
+    <button aria-label="Zoom in" onClick={() => scene?.zoom(1.2)}>+</button>
+    <button onClick={() => fit()}>Fit</button>
+    <select aria-label="Camera view" value={view} onChange={e => fit(e.target.value as BuilderView)}>{Object.entries(VIEW_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
+    <details><summary aria-label="Navigation help">?</summary><div className="home-navigation-help">Drag empty space to orbit. Right-drag to pan. Scroll to zoom. Drag equipment to move it.<button onClick={() => openPanel('shortcuts')}>Keyboard shortcuts</button></div></details>
+  </div>;
 }
 /** `(pointer: coarse)`: the primary input is a finger (placement hints use touch wording, #215). */
 const COARSE = "(pointer: coarse)";
@@ -293,7 +270,7 @@ function TimelineBar({ store, controller }: { store: BuilderStore; controller: R
 function StatusBar({ store }: { store: BuilderStore }) {
   const { status, error } = useStoreSelector(store, s => ({ status: s.status, error: s.error }), shallowEqual);
   return (
-    <footer className="status-bar">
+    <footer className="status-bar" data-error={error || undefined}>
       <span
         id="status"
         role="status"
@@ -306,15 +283,14 @@ function StatusBar({ store }: { store: BuilderStore }) {
 }
 export default function BuilderPage() {
   const [store] = useState(getBuilderStore);
-  const layout = useLayoutMode(), phoneLayout = isPhoneLayout(layout);
-  useViewportFitCover();
+  const panels = usePanelPrefs();
   const shell = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null),
     controller = useRef<ReturnType<typeof createBuilderScene> | null>(null),
     importFile = useRef<HTMLInputElement>(null);
   const [scene, setScene] = useState<BuilderScene | null>(null);
   useOpenGym(store, () => controller.current?.refitOnNextBuild());
-  useFloatingPanelInsets(shell, viewport, scene, phoneLayout);
+  useFloatingPanelInsets(shell, viewport, scene);
   const outliner = useOutlinerOpen(),
     [view, setView] = useState<BuilderView>("iso");
   const navigate = useNavigate(), navigateRef = useRef(navigate);
@@ -332,7 +308,7 @@ export default function BuilderPage() {
     resetRack: () => { resetRackWithUndo(store, () => controller.current?.refitOnNextBuild()); },
   }));
   useEffect(() => {
-    const scene = createBuilderScene(viewport.current!, store);
+    const scene = createBuilderScene(viewport.current!, store, { equipmentFocus: true, highlightTargets: doc => dockTargets(doc).map(target => target.id) });
     controller.current = scene;
     setScene(scene);
     // Every builder shortcut, from the one registry (src/state/shortcuts.ts); the "?" overlay lists the same entries.
@@ -351,7 +327,7 @@ export default function BuilderPage() {
     controller.current?.fit(mode);
   };
   return (
-    <div className="builder-page" data-layout={layout}>
+    <div className="builder-page home-gym-ui" data-layout="desktop">
       <div className="builder-shell" ref={shell}>
         <header className="toolbar">
           <Link className="brand" to="/" aria-label="Home gym digital twin">
@@ -361,8 +337,28 @@ export default function BuilderPage() {
           <div className="project-heading">
             <span className="live-dot" /> PRIVATE WORKSPACE
           </div>
+          <button className="home-my-gym" aria-expanded={panels.left} onClick={() => togglePanel('left')}>My gym</button>
+        </header>
+        <main className="stage">
+          <div id="viewport" ref={viewport} />
+            <HomeNavigation scene={scene} view={view} fit={fit} />
+            <EquipmentMarkers store={store} scene={scene} />
+            <HomeGymDock store={store} onAdvanced={() => panelPrefs.set({ ...panelPrefs.get(), right: true, left: false })} />
+          <PanelToggles shell={shell} />
+          <ContextualInspector store={store} />
+          <PlacementHint store={store} />
+          {/* Floating overlay slot (#203): overlays over the canvas (e.g. the selection action bar) mount here. The slot
+           * ignores pointer events and its children receive them; on phones it ends above the sheet. */}
+          <div className="stage-overlay" data-slot="stage-overlay">
+            <ContextualSelectionBar store={store} scene={scene} />
+            <BuildProgress store={store} />
+          </div>
+          {outliner && <Outliner api={api} />}
+        </main>
+
+          <CatalogPanel store={store}>
           <div className="toolbar-actions">
-            {/* Toolbar actions slot (#203): components that belong in the top bar at every size. */}
+            {/* Keep the existing editor actions available in My gym. */}
             <div className="toolbar-slot" data-slot="toolbar-actions">
               <button id="open-palette" className="palette-launch" aria-haspopup="dialog" aria-keyshortcuts={ariaKeys("command-palette")}
                 title={`Search actions and parts (${shortcutLabel("command-palette")})`} onClick={() => openPanel("palette")}>
@@ -418,56 +414,20 @@ export default function BuilderPage() {
               }}
             />
           </div>
-        </header>
-        <main className="stage">
-          <div id="viewport" ref={viewport} />
-          <ViewControls store={store} view={view} fit={fit} />
-          <SetupSwitcher store={store} />
-          <div className="stage-actions">
-            <button id="fit" onClick={() => fit()}>
-              Fit view
-            </button>
-            <button
-              id="parts-toggle"
-              aria-expanded={phoneLayout ? undefined : outliner}
-              aria-controls={outliner && !phoneLayout ? "outliner" : undefined}
-              aria-keyshortcuts={ariaKeys("toggle-outliner")}
-              title={`Outliner (${shortcutLabel("toggle-outliner")})`}
-              onClick={toggleOutliner}
-            >
-              Outliner (<PartsCount store={store} />)
-            </button>
-            <button id="shortcuts-button" aria-label="Keyboard shortcuts" aria-keyshortcuts={ariaKeys("shortcuts")} title="Keyboard shortcuts (?)" onClick={() => openPanel("shortcuts")}>?</button>
-            <WarningsButton api={api} />
-          </div>
-          <PanelToggles shell={shell} />
-          <ContextualInspector store={store} />
-          <PlacementHint store={store} />
-          {/* Floating overlay slot (#203): overlays over the canvas (e.g. the selection action bar) mount here. The slot
-           * ignores pointer events and its children receive them; on phones it ends above the sheet. */}
-          <div className="stage-overlay" data-slot="stage-overlay">
-            <SelectionBar store={store} scene={scene} />
-            <BuildProgress store={store} />
-          </div>
-          {outliner && !phoneLayout && <Outliner api={api} />}
-        </main>
-        <BuilderSheet store={store} tabs={SHEET_TABS}>
-          <CatalogPanel store={store} />
-          {/* Inspector region (#203): the sheet's Inspector and Room tab on phones, the right column elsewhere. */}
+            <div className="home-editor-buttons"><button onClick={() => { store.select(null); panelPrefs.set({ ...panelPrefs.get(), left: false, right: true }); }}>Rack settings</button><RoomButton store={store} /><SelectToolButton store={store} /><button onClick={toggleOutliner}>Outliner</button><button onClick={() => togglePanel('timeline')}>History timeline</button><WarningsButton api={api} /></div>
+          </CatalogPanel>
+          {/* Full inspector remains available for every supported equipment control. */}
           <aside className="inspector-panel" data-sheet-panel="inspector">
+            <button className="home-panel-close" aria-label="Close equipment settings" onClick={() => panelPrefs.set({ ...panelPrefs.get(), right: false })}>Close</button>
             <InspectorPanel store={store} onResetRack={() => controller.current?.refitOnNextBuild()}>
               <WarningsList api={api} />
             </InspectorPanel>
           </aside>
-          {/* Outliner tab on phones (#206); on tablet and desktop the outliner floats over the stage instead. */}
-          <div className="outliner-region" data-sheet-panel="outliner" hidden={!phoneLayout}>
-            {phoneLayout && <Outliner api={api} variant="sheet" />}
-          </div>
           <div className="timeline-region" data-sheet-panel="timeline">
             <TimelineBar store={store} controller={controller} />
           </div>
           <StatusBar store={store} />
-        </BuilderSheet>
+
         <Toaster />
       </div>
       <PartGallery store={store} />

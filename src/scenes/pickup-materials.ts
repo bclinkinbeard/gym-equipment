@@ -1,3 +1,4 @@
+import { originalHighlight } from './interaction-highlight.ts';
 import * as THREE from 'three';
 type PickupMaterial = THREE.Material & { wireframe?: boolean };
 const originals = new WeakMap<THREE.Material, { opacity: number; transparent: boolean; depthWrite: boolean; wireframe?: boolean }>();
@@ -20,7 +21,7 @@ export function cloneAppliedAssembly(root: THREE.Object3D) {
   const clone = root.clone();
   clone.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
-    const copy = (material: THREE.Material) => Object.assign(material.clone(), originals.get(material) ?? {});
+    const copy = (material: THREE.Material) => Object.assign(material.clone(), originals.get(material) ?? {}, originalHighlight(material));
     object.material = Array.isArray(object.material) ? object.material.map(copy) : copy(object.material);
   });
   return clone;

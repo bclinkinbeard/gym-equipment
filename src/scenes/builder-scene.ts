@@ -1,3 +1,4 @@
+import { interactionHighlight } from './interaction-highlight.ts';
 import { rotationMode } from '../../rack-generator/assembly.ts';
 import { pickupAppearance, cloneAppliedAssembly } from './pickup-materials.ts';
 import { GeometryCache, geometryKey } from '../geometry/geometry-cache.ts';
@@ -42,6 +43,7 @@ import type {
   Mount,
   PartId,
   ResolvedInstance,
+  RackDoc,
   Vec3,
 } from "../../rack-generator/types.ts";
 import type {
@@ -56,6 +58,8 @@ export interface BuilderScene {
   /** Frame the content (the equipment, plus the room while its walls show) tightly in the uncovered canvas (#215). */
   fit(mode?: BuilderView): void;
   /** Share of the uncovered canvas the framed content currently spans, per axis (1 = edge to edge). */
+  zoom(factor: number): void;
+  highlight(id: string | null): void;
   contentFill(): { x: number; y: number };
   refitOnNextBuild(): void;
   exportGLB(): Promise<ArrayBuffer>;
@@ -69,7 +73,7 @@ export interface BuilderScene {
   setViewInsets(insets: Partial<ViewInsets>): void;
   /** Client (CSS px) position of a part's bounds centre, e.g. to anchor an action bar to the selection. The
    * placement ghost wins while one shows that id. Null for unknown ids; `visible` is false behind the camera. */
-  screenPoint(id: string): { x: number; y: number; visible: boolean } | null;
+  screenPoint(id: string, anchor?: 'center' | 'top'): { x: number; y: number; visible: boolean } | null;
   /** Frame these physical instances (the outliner, warnings, F), keeping the current view direction. */
   focus(ids: readonly string[]): void;
   /** Selection action bar anchor (#205): client-pixel box around the selection outlines plus the canvas rect, or
@@ -97,6 +101,7 @@ function disposeMeshes(root: THREE.Object3D, geometry = true) {
 export function createBuilderScene(
   viewport: HTMLElement,
   store: BuilderStore,
+  options: { equipmentFocus?: boolean; highlightTargets?: (doc: RackDoc) => readonly string[] } = {},
 ): BuilderScene {
   let snapshot = store.getSnapshot(),
     disposed = false,
@@ -106,6 +111,8 @@ export function createBuilderScene(
     requestId = 0,
     hasFit = false,
     view: BuilderView = "iso";
+  let externalHighlight: string | null = null;
+  let hoveredId: string | null = null;
   let previewTarget: Mount | null = null,
     selectionBoxes: THREE.Box3Helper[] = [];
   /** The last pointer down was a finger: picking and target radii widen, the touch placement bar shows. */
@@ -310,7 +317,16 @@ export function createBuilderScene(
     for (const box of selectionBoxes) { scene.remove(box); box.geometry.dispose(); }
     selectionBoxes = [];
   }
+  function refreshHighlights() {
+    const targets = new Set(options.highlightTargets?.(snapshot.doc) ?? []);
+    for (const group of instances.values()) {
+      const id = (group.userData.ownerId ?? group.userData.id) as string;
+      interactionHighlight(group, targets.has(id) && (id === externalHighlight || id === hoveredId || snapshot.selection.includes(group.userData.id as string) || snapshot.selection.includes(id)));
+    }
+    invalidate();
+  }
   function refreshSelection() {
+    refreshHighlights();
     // Reuse the helpers (a drag refreshes the selected box every move); only the count changes allocate.
     const boxes: THREE.Box3[] = [];
     for (const g of instances.values()) {
@@ -394,6 +410,7 @@ export function createBuilderScene(
         return result.value;
       });
       // Allocate per-instance materials only after rejecting stale/failed batches; unchanged instances only move.
+      interactionHighlight(assemblyRoot, false);
       assembly.sync(entries, models, snapshot.doc.appearance, partAttribution);
       if (snapshot.hidden.length) applyVisibility();
       invalidate(); // Kept instances only move: no child is added or removed to wake the renderer.
@@ -904,7 +921,7 @@ export function createBuilderScene(
   viewport.append(marquee);
   let selecting = false;
   let draggedAt = -Infinity;
-  let hoveredId: string | null = null;
+
   function rotationTarget() {
     if (snapshot.systemChoice) return null;
     if (snapshot.placing) return snapshot.placing.movingId && rotationMode(snapshot.doc, snapshot.placing.movingId).supported ? snapshot.placing.movingId : null;
@@ -963,7 +980,7 @@ export function createBuilderScene(
   };
   const onMove = (event: PointerEvent) => {
     if (pointerGesture.start && Math.hypot(event.clientX-pointerGesture.start[0], event.clientY-pointerGesture.start[1]) > 4) draggedAt = performance.now();
-    if (!pointerGesture.start) hoveredId = pickOwner(event)?.id ?? null;
+    if (!pointerGesture.start) { const next = pickOwner(event)?.id ?? null; if (next !== hoveredId) { hoveredId = next; refreshHighlights(); } }
     if(hangDrag && pointerGesture.start) {
       if(!hangDrag.started && Math.hypot(event.clientX-pointerGesture.start[0],event.clientY-pointerGesture.start[1])>6) { hangDrag.started=true; store.startPlacement(hangDrag.part as PartId,hangDrag.id); }
       if(hangDrag.started) updatePreview(event);
@@ -1039,7 +1056,7 @@ export function createBuilderScene(
     );
   };
   const onLeave = (event: PointerEvent) => {
-    hoveredId = null;
+    hoveredId = null; refreshHighlights();
     // Every lifted finger "leaves": touch keeps the rotation and structure handles for its Place/Apply tap.
     if (event.pointerType === "touch") return;
     if (snapshot.placing?.rotationOnly) store.acceptProposal();
@@ -1304,7 +1321,7 @@ export function createBuilderScene(
   function contentBox() {
     scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(assemblyRoot);
-    if (walls.group.visible) {
+    if (walls.group.visible && !options.equipmentFocus) {
       const { back, left, right, front, height } = roomOf(snapshot.doc);
       box.union(new THREE.Box3(new THREE.Vector3(-left, 0, -back), new THREE.Vector3(right, height, front)));
     }
@@ -1517,20 +1534,31 @@ export function createBuilderScene(
   return {
     fit,
     contentFill,
+    zoom(factor) {
+      if (!Number.isFinite(factor) || factor <= 0) return;
+      stopBuild(); flight = null;
+      const offset = camera.position.clone().sub(controls.target);
+      offset.setLength(THREE.MathUtils.clamp(offset.length() / factor, 100, 40000));
+      camera.position.copy(controls.target).add(offset); controls.update(); invalidate();
+    },
+    highlight(id) { externalHighlight = id; refreshHighlights(); },
     refitOnNextBuild() {
       hasFit = false;
     },
     playBuild,
     stopBuild,
     invalidate,
-    screenPoint(id) {
+    screenPoint(id, anchor = 'center') {
       const object = ghostRoot.children.find(g => g.userData.id === id || g.userData.ownerId === id)
         ?? instances.get(id) ?? [...instances.values()].find(g => g.userData.ownerId === id);
       if (!object) return null;
       scene.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(object);
       if (box.isEmpty()) return null;
-      const p = box.getCenter(new THREE.Vector3()).project(camera), rect = renderer.domElement.getBoundingClientRect();
+      const p = box.getCenter(new THREE.Vector3());
+      if (anchor === 'top') p.y = box.max.y + 30;
+      p.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
       return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2, visible: p.z >= -1 && p.z <= 1 };
     },
     setViewInsets(next) {

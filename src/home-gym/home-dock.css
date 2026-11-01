@@ -1,0 +1,87 @@
+/* Approved desktop Cards shelf. The parametric editor remains available on demand. */
+.home-gym-ui {
+  --home-surface: #fafbf8;
+  --home-card: #f1f3ee;
+  --home-hover: #e8eee6;
+  --home-text: #22352a;
+  --home-muted: #59685e;
+  --home-line: #c8d0c6;
+  --home-accent: #28583b;
+  --home-selected: #e6efe1;
+  color: var(--home-text);
+  min-width: 640px;
+}
+.home-gym-ui .toolbar { top: 0; left: 20px; right: 20px; height: 44px; }
+.builder-page.home-gym-ui .builder-shell .brand { height: 36px; background: none; box-shadow: none; backdrop-filter: none; padding: 0; font-size: 14px; letter-spacing: -.02em; }
+.home-gym-ui .brand small, .home-gym-ui .brand-symbol { display: none !important; }
+.home-gym-ui .home-my-gym { background: transparent; }
+.home-gym-ui .panel-toggles, .home-gym-ui .stage-actions { display: none; }
+.home-gym-ui .catalog-panel, .home-gym-ui .inspector-panel { top: 48px; bottom: 170px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; background: var(--home-surface); backdrop-filter: none; z-index: 12; }
+.home-gym-ui .catalog-panel { width: 340px; }
+.home-gym-ui .inspector-panel::before { display: none; }
+.home-gym-ui .home-panel-close { display: block; margin: 0 0 12px auto; background: transparent; }
+.home-gym-ui .home-editor-tools { margin-bottom: 16px; }
+.home-gym-ui .home-editor-tools summary { cursor: pointer; padding: 8px 0; }
+.home-gym-ui .builder-shell .catalog-panel .toolbar-actions { width: 100%; height: auto; padding: 0; background: transparent; box-shadow: none; flex-wrap: wrap; justify-content: flex-start; }
+.home-gym-ui .catalog-panel .toolbar-overflow { position: static; }
+.home-gym-ui .catalog-panel .toolbar-menu { right: 10px; left: 10px; top: 120px; max-height: 300px; overflow: auto; }
+.home-gym-ui .home-editor-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.home-gym-ui .status-bar { display: none; }
+.home-gym-ui .status-bar[data-error] { display: block; visibility: visible !important; top: 94px; bottom: auto; left: 50%; transform: translateX(-50%); padding: 10px 14px; background: var(--home-surface); border-radius: 8px; max-width: 550px; z-index: 15; }
+.home-gym-ui .timeline-region { bottom: 170px; }
+.home-gym-ui .home-dock { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 1080px; min-height: 142px; padding: 12px; border-radius: 16px; background: var(--home-surface); box-shadow: 0 12px 30px #1d2d231c; display: flex; flex-direction: column; justify-content: center; z-index: 10; }
+.home-dock svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.home-gym-ui .home-setup-cards { display: flex; gap: 8px; overflow-x: auto; padding: 3px; }
+.home-gym-ui .home-setup-cards > button { flex: 1 0 190px; min-width: 0; min-height: 82px; border: 1px solid var(--home-line); border-radius: 12px; background: transparent; color: var(--home-text); text-align: left; padding: 13px 15px; }
+.home-gym-ui .home-setup-cards > button:first-child { flex-grow: .82; }
+.home-gym-ui .home-setup-cards > button[aria-pressed=true] { border-color: var(--home-accent); background: var(--home-selected); }
+.home-card-title { overflow-wrap: anywhere; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.home-card-summary { display: block; margin-top: 9px; color: var(--home-muted); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.home-card-check { border: 1px solid var(--home-line); border-radius: 50%; width: 18px; height: 18px; flex: none; display: grid; place-items: center; }
+.home-card-check svg { width: 12px; height: 12px; visibility: hidden; }
+[aria-pressed=true] > .home-card-title > .home-card-check { background: var(--home-accent); color: white; border-color: var(--home-accent); }
+[aria-pressed=true] > .home-card-title > .home-card-check svg { visibility: visible; }
+.home-dock-head, .home-dock-title, .home-dock-actions { display: flex; align-items: center; gap: 10px; }
+.home-dock-head { justify-content: space-between; margin-bottom: 9px; min-height: 28px; }
+.home-dock-title { min-width: 0; }
+.home-dock-title h2 { overflow: hidden; text-overflow: ellipsis; margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.home-dock-title > span { color: var(--home-muted); font-size: 11px; margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-dock-actions { flex: none; }
+.home-gym-ui .home-quiet { background: transparent; color: var(--home-muted); display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 30px; }
+.home-dock-controls { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.home-dock-controls > .home-dock-control + .home-dock-control { border-left: 1px solid var(--home-line); padding-left: 22px; }
+.home-dock-control > label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 5px; font-size: 12px; color: var(--home-muted); }
+.home-gym-ui .home-dock-control select { max-width: 165px; padding: 2px 3px; background: transparent; color: var(--home-text); border: 0; border-bottom: 1px solid var(--home-line); font-size: 16px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.home-gym-ui .home-segments { display: flex; gap: 3px; padding: 3px; background: var(--home-card); border-radius: 10px; }
+.home-gym-ui .home-segments button { flex: 1; min-width: 0; min-height: 29px; padding: 4px; background: transparent; color: var(--home-text); border-radius: 7px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.home-gym-ui .home-segments button[aria-pressed=true] { background: var(--home-accent); color: white; }
+.home-dock-controls.home-cable-controls { grid-template-columns: 1fr; width: 100%; max-width: 600px; margin: 0 auto; }
+.home-position { position: relative; }
+.home-position > summary { cursor: pointer; padding: 6px 8px; font-size: 12px; color: var(--home-muted); }
+.home-position-popover { position: absolute; right: 0; bottom: 36px; width: 330px; padding: 16px; background: var(--home-surface); box-shadow: 0 12px 32px #0002; border: 1px solid var(--home-line); border-radius: 12px; display: flex; gap: 10px; }
+.home-position-popover > label { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: 12px; }
+.home-dock-fallback { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 60px; color: var(--home-muted); font-size: 12px; }
+.home-dock-error { color: #9c2929; font-size: 12px; margin: 6px 3px 0; }
+.home-equipment-markers { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.home-gym-ui .home-equipment-markers button { opacity: .5; position: absolute; transform: translate(-50%, -50%); pointer-events: auto; min-height: 32px; white-space: nowrap; background: var(--home-surface); color: var(--home-text); padding: 7px 11px; border-radius: 7px; box-shadow: 0 3px 12px #15251a26; display: flex; align-items: center; gap: 7px; }
+.home-gym-ui .home-equipment-markers button:is(:hover, :focus-visible) { opacity: 1; }
+.home-equipment-markers button::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--home-accent); }
+.home-gym-ui .home-equipment-markers button[aria-pressed=true] { background: var(--home-accent); color: white; }
+.home-equipment-markers button[aria-pressed=true]::before { background: currentColor; }
+.home-gym-ui .home-navigation { position: absolute; right: calc(var(--inset-r) + 8px); top: 54px; display: flex; align-items: center; gap: 2px; background: var(--home-surface); padding: 3px; border-radius: 9px; box-shadow: 0 3px 10px #15251a14; z-index: 13; }
+.home-gym-ui .home-navigation button, .home-gym-ui .home-navigation summary, .home-gym-ui .home-navigation select { background: transparent; color: var(--home-text); border: 0; min-width: 32px; height: 32px; padding: 6px; font-size: 12px; }
+.home-navigation summary { list-style: none; text-align: center; cursor: pointer; }
+.home-navigation summary::-webkit-details-marker { display: none; }
+.home-navigation-help { position: absolute; top: 46px; right: 0; width: 260px; padding: 12px 14px; background: var(--home-surface); border-radius: 9px; box-shadow: 0 4px 15px #15251a24; font-size: 12px; line-height: 1.7; }
+.home-navigation-help button { display: block; text-decoration: underline; margin-top: 8px; }
+.home-gym-ui :is(button, select, summary, input):focus-visible { outline: 2px solid var(--home-accent); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .home-gym-ui .home-setup-cards > button:not([aria-pressed=true]):hover, .home-gym-ui .home-quiet:hover, .home-gym-ui .home-my-gym:hover, .home-gym-ui .home-navigation button:hover { background: var(--home-card); }
+  .home-gym-ui .home-segments button:not([aria-pressed=true]):hover, .home-gym-ui .home-equipment-markers button:not([aria-pressed=true]):hover { background: var(--home-hover); }
+}
+.builder-page.home-gym-ui .toolbar-add { display: flex; }
+.home-gym-ui .history-timeline { bottom: 170px; }
+.home-gym-ui .home-dock ::selection { background: var(--home-accent); color: white; }
+.home-gym-ui input { caret-color: var(--home-accent); }
+.home-gym-ui .catalog-panel, .home-gym-ui .home-setup-cards { scrollbar-width: thin; scrollbar-color: var(--home-line) var(--home-surface); }
+.builder-page.home-gym-ui .outliner:not(.ol-sheet) { top: 100px; bottom: 170px; z-index: 12; }

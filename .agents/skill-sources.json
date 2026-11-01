@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "scope": "project",
+  "destination": ".agents/skills",
+  "installedOn": "2026-11-01",
+  "sources": [
+    {
+      "repository": "https://github.com/vercel-labs/agent-skills",
+      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "skills": [
+        {
+          "name": "web-design-guidelines",
+          "sourcePath": "skills/web-design-guidelines",
+          "files": 1
+        }
+      ],
+      "licenseFiles": []
+    },
+    {
+      "repository": "https://github.com/pbakaus/impeccable",
+      "commit": "e89e3ada3e875a89ac2c5d33d11e65ebef6fe285",
+      "skills": [
+        {
+          "name": "impeccable",
+          "sourcePath": ".agents/skills/impeccable",
+          "files": 63,
+          "archiveCRLFFiles": [
+            "scripts/impeccable.cmd"
+          ]
+        }
+      ],
+      "licenseFiles": [
+        ".agents/third-party-licenses/pbakaus-impeccable/LICENSE",
+        ".agents/third-party-licenses/pbakaus-impeccable/NOTICE.md"
+      ]
+    },
+    {
+      "repository": "https://github.com/emilkowalski/skills",
+      "commit": "a81dbca07f2217b7103e510c0f13f8d5b017afc9",
+      "skills": [
+        {
+          "name": "animate-expo",
+          "sourcePath": "skills/animate-expo",
+          "files": 2
+        },
+        {
+          "name": "animate",
+          "sourcePath": "skills/animate",
+          "files": 2
+        },
+        {
+          "name": "animation-performance",
+          "sourcePath": "skills/animation-performance",
+          "files": 1
+        },
+        {
+          "name": "animation-vocabulary",
+          "sourcePath": "skills/animation-vocabulary",
+          "files": 1
+        },
+        {
+          "name": "apple-design",
+          "sourcePath": "skills/apple-design",
+          "files": 1
+        },
+        {
+          "name": "ask-sonner",
+          "sourcePath": "skills/ask-sonner",
+          "files": 2
+        },
+        {
+          "name": "break-ui",
+          "sourcePath": "skills/break-ui",
+          "files": 2
+        },
+        {
+          "name": "emil-design-eng",
+          "sourcePath": "skills/emil-design-eng",
+          "files": 1
+        },
+        {
+          "name": "find-animation-opportunities",
+          "sourcePath": "skills/find-animation-opportunities",
+          "files": 1
+        },
+        {
+          "name": "improve-animations",
+          "sourcePath": "skills/improve-animations",
+          "files": 3
+        },
+        {
+          "name": "mobile-native",
+          "sourcePath": "skills/mobile-native",
+          "files": 1
+        },
+        {
+          "name": "pick-ui-library",
+          "sourcePath": "skills/pick-ui-library",
+          "files": 1
+        },
+        {
+          "name": "prototype",
+          "sourcePath": "skills/prototype",
+          "files": 2
+        },
+        {
+          "name": "remove-animations",
+          "sourcePath": "skills/remove-animations",
+          "files": 1
+        },
+        {
+          "name": "review-animations",
+          "sourcePath": "skills/review-animations",
+          "files": 2
+        },
+        {
+          "name": "write-swift",
+          "sourcePath": "skills/write-swift",
+          "files": 1
+        }
+      ],
+      "licenseFiles": [
+        ".agents/third-party-licenses/emilkowalski-skills/LICENSE"
+      ]
+    }
+  ]
+}
