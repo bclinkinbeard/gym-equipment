@@ -10,7 +10,7 @@ import { galleryCatalog, openGallery, selectActivePart, selectDefinitions, useGa
 import { useStoreSelector } from '../../state/use-store.ts';
 
 /** First-visit picks: one of each kind of placement (rack pair, floor item, spanning rack part, hang item). */
-export const QUICK_PICKS: readonly PartId[] = ['j-hook-standard', 'safety-pin-pipe', 'pullup-straight', 'olympic-barbell', 'landmine', 'rogue-adjustable-bench-3'];
+export const QUICK_PICKS: readonly PartId[] = ['rep-ab-5200-2', 'rep-quickdraw-dumbbell', 'rep-colorado-bar', 'rep-pull-up-bar', 'rep-flip-down-safeties'];
 const SHOWN = 8;
 
 /** Favourites and recent parts (quick picks until the first gallery add), as sidebar cards. */

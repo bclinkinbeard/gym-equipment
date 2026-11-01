@@ -1,3 +1,4 @@
+import { ROOM_SIZE_NOTE } from '../home-gym/config.ts';
 import { useState } from 'react';
 import { ResetButton } from './ResetButton.tsx';
 import { NumericControl } from './NumericControl.tsx';
@@ -67,6 +68,7 @@ export function RoomInspector({ store }: { store: BuilderStore }) {
     <InspectorHeader store={store} title="Room" chip="Scenery" art={<span className="insp-room-art" aria-hidden="true" />}
       subtitle={<span className="insp-brand">{Math.round(room.left + room.right)} × {Math.round(room.back + room.front)} mm · {Math.round(room.height)} mm ceiling</span>} />
     <div id="inspector" className="insp-body inspector-fields room-inspector">
+      <p className="note">{ROOM_SIZE_NOTE} Wall offsets and finishes remain assumed.</p>
       <Section id="room-walls" title="Walls" badge={WALL_FINISH_LABELS[walls?.finish ?? 'slat']}>
         <label className="field"><span>Edit</span>
           <select aria-label="Walls to edit" value={target} onChange={e => setTarget(e.target.value as 'all' | WallId)}>

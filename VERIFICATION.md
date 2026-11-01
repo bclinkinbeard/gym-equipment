@@ -1,0 +1,49 @@
+# Port verification
+
+Executed for this fork on **2026-11-01 (America/New_York)** with Node **26.11.1**, npm, and Chromium via Playwright CLI. The donor’s 2026-10-31 results were used only as a historical checklist; none are claimed as results of this port.
+
+## Source and history checks
+
+- Initial target and donor working trees were clean; neither repository contained tracked AGENTS.md or CLAUDE.md instructions. Followed the user-supplied instructions.
+- `origin` is `git@github.com:bclinkinbeard/gym-equipment.git`. Added the previously absent `upstream` remote at `https://github.com/wesbos/gym-equipment.git`.
+- Target HEAD, donor-recorded baseline and live upstream HEAD all matched `fa7f0ea541065203f19155d227f39a192f8cf178`.
+- Compared donor tracked blobs against that baseline. Ported the identified changes; did not infer deletions from omissions or copy the entire source tree.
+- `rack-generator/`, `src/scenes/` and `src/exports/` are unchanged from upstream. Original README and font license are preserved. Current project-license findings are in `UPSTREAM.md`.
+- Donor remained read-only and its working tree remained clean. No push, deployment or visibility change was made.
+
+## Automated checks
+
+- `npm ci --no-audit --no-fund`: completed. npm reported unapproved dependency install scripts; typecheck, build, geometry tests and browser runtime were checked independently.
+- `npm run build`: passed, including `npm run typecheck`. Warnings remain for Manifold’s browser-externalized `node:module` import and bundle chunks over 500 kB.
+- Focused `src/home-gym/config.test.ts`: **13 passed, 0 failed**.
+- Full `npm test`: **1,438 passed, 0 failed, 0 skipped** in **443.55 seconds** (about 7 minutes 24 seconds), including the upstream geometry, renderer, editor, history and export suites.
+- Whitespace diff check passed with the existing space-indented source style retained.
+
+The home tests cover the exact 14-plate / 355-lb inventory, six-post dimensions, Ares compatibility, purchased variants and unresolved capacities, save/import history round-trip, draft precedence, invalid-import rejection, approximate room dimensions, saved and draft placeholder migrations, customized-room preservation, checked-in starter import and upstream-storage namespace isolation.
+
+The tsx runner requires a local IPC socket, so tests ran outside the restricted sandbox after the initial sandbox launch failed before executing any tests. The preview server and browser also used the required local execution permissions.
+
+## Browser checks against the production build
+
+Served with `npm run preview -- --port 4175 --strictPort`, bound to `127.0.0.1`. Used isolated desktop and iPhone 13 device-emulation browser sessions, not the user’s normal profile.
+
+- Fresh storage opened the home starter with **25 resolved parts** and **“All connections aligned.”** Visually inspected the rack/Ares, bench, QuickDraw pair and loaded bar in 3D and top views.
+- Changed bench X/Z to **425 / 1725 mm**, rotation to **30°**, backrest to **45°**, and seat to **20°**. Changed room length to **6700 mm**. Reload restored the edits; the downloaded JSON independently contained those values and five history events.
+- Saved the named configuration **“Port verification”** and verified the persisted named entry and cleared recovery draft.
+- Downloaded `home-gym.json`, imported the checked-in `home-gym.starter.json` and verified the **6553.2 mm** starter room length, then imported the edited backup and verified its **6700 mm** room length and restored bench configuration.
+- Edited Ares cable trolley height through its retained numeric control and verified persistence. Edited the paired flip-down safeties from displayed hole **16** to **18**, verifying zero-based hole **17** in saved scene data.
+- Removed the bench through the editor: its scene button disappeared, its purchase entry remained, and Undo restored the scene item.
+- On **390 × 844** touch emulation, opened the inventory sheet, edited room length to **6800 mm**, tapped Apply, switched to Top, and reloaded to verify draft recovery. Confirmed coarse-pointer mode and no horizontal document overflow.
+- Browser console reported **0 errors and 0 warnings** in both sessions. Mobile runtime resource inspection found no non-local HTTP(S) requests.
+
+Local screenshots and the downloaded backup are in ignored `output/playwright/`; CLI snapshots are in ignored `.playwright-cli/`. Check logs are `/tmp/home-gym-port-focused.log`, `/tmp/home-gym-port-tests.log`, and `/tmp/home-gym-port-build.log`.
+
+## Remaining limitations
+
+- Chromium mobile emulation is not a physical phone or Safari check. Physical touch dragging and device-specific performance remain unverified. Numeric placement and touch panel controls were exercised here; upstream gesture behavior is retained.
+- Whole-rack rigid rotation with Ares is still unsupported. Individual posts/attachments and floor-equipment placement remain editable.
+- This port’s browser export check covers JSON. GLB and 3MF exporters are unchanged; no new browser geometry-export claim is made. Room scenery and floor equipment have upstream export-specific exclusions.
+- No real equipment measurements, installation, capacity or safe clearance were verified. Ceiling height, placements and installed states remain provisional. Ares capacity, QuickDraw final capacity/add-ons, J-cup/roller variants, exact storage horns, and installation details remain unresolved as documented in `ASSUMPTIONS.md`.
+- Unsupported exact accessories remain inventory-only. Five modeled cable accessories remain linked but unplaced because no storage panel/location is specified.
+- Purchase inventory is fixed source data; JSON backups contain the editable scene/history, not an editable inventory database. Browser storage is per origin/profile and is not encrypted or an account backup.
+- No workout planning or exercise-specific setup model is implemented.

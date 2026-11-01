@@ -11,3 +11,7 @@ dist/
 /playwright-report/
 # Local print/slicer verification artifacts
 .verification/
+
+# Local verification artifacts
+.playwright-cli/
+output/playwright/

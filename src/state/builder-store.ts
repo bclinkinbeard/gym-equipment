@@ -1,3 +1,4 @@
+import { HomeGymStorage } from '../home-gym/storage.ts';
 import { DocumentHistory, cleanDocument, diffDocuments, applyOps, parseSession, describeChange, sameValue, type TimelineData, type TimelineSnapshot, type HistoryMetadata, type HistoryMark, type HistoryEntry, type SessionDocument } from './history.ts';
 import { systemProposal } from '../../rack-generator/system-proposal.ts';
 import { isSystemPart, SYSTEM_DEFAULTS, type SystemPartId } from '../../rack-generator/system-types.ts';
@@ -128,7 +129,7 @@ export class BuilderStore {
   /** resolveAssembly results already computed for immutable working documents. */
   private resolvedFor = new WeakMap<RackDoc, ResolvedInstance[]>();
   readonly ready: Promise<void>;
-  constructor(storage?: StorageLike | ConfigStorage) {
+  constructor(storage?: StorageLike | ConfigStorage, private restoreDraftOnOpen = false) {
     this.repository =
       storage && "read" in storage ? storage : new LocalConfigStorage(storage);
     const doc = createAssembly(),
@@ -184,8 +185,12 @@ export class BuilderStore {
           draftAvailable: !!collection.draft,
           storageReady: true,
         });
-        if (!this.state.dirty && saved)
-          this.replaceWorking(saved.doc, saved.timeline);
+        if (!this.state.dirty) {
+          if (this.restoreDraftOnOpen && collection.draft) {
+            this.replaceWorking(collection.draft, collection.draftTimeline);
+            this.patch({ dirty: this.isDirty(), draftAvailable: false });
+          } else if (saved) this.replaceWorking(saved.doc, saved.timeline);
+        }
       })
       .catch(() => {
         this.storageReadable = false;
@@ -1002,5 +1007,5 @@ export function getBuilderStore() {
   try {
     storage = window.localStorage;
   } catch {}
-  return new BuilderStore(storage);
+  return new BuilderStore(new HomeGymStorage(storage), true);
 }

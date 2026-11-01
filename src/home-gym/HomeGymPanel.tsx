@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import type { BuilderStore } from '../state/builder-store.ts';
+import { useStoreSelector } from '../state/use-store.ts';
+import { roomOf } from '../../rack-generator/wall-items.ts';
+import { ASSUMPTIONS, INVENTORY, INVENTORY_PROVENANCE, PLATE_COUNT, PLATE_TOTAL, ROOM_SIZE_NOTE } from './config.ts';
+
+export function HomeGymPanel({ store }: { store: BuilderStore }) {
+  const doc = useStoreSelector(store, s => s.doc);
+  const room = roomOf(doc);
+  const [message, setMessage] = useState('');
+  const inspect = (id: string) => { store.select(id); };
+  return <section className="home-gym-panel" aria-label="My gym inventory">
+    <div className="home-kicker">PRIVATE · ON THIS DEVICE</div>
+    <h1>My home gym</h1>
+    <p className="home-intro">Your equipment. A layout to refine.</p>
+    <div className="home-provisional"><strong>{ROOM_SIZE_NOTE}</strong><span>All placements and installed states are assumed.</span></div>
+    <form className="home-room" key={`${room.left + room.right}-${room.back + room.front}-${room.height}`} onSubmit={e => {
+      e.preventDefault(); const data = new FormData(e.currentTarget);
+      const width = Number(data.get('width')), length = Number(data.get('length')), height = Number(data.get('height'));
+      store.act(() => store.setRoom({ left: width * room.left / (room.left + room.right), right: width * room.right / (room.left + room.right), back: length * room.back / (room.back + room.front), front: length * room.front / (room.back + room.front), height }));
+      setMessage(store.getSnapshot().error ? store.getSnapshot().status : 'Room dimensions updated locally.');
+    }}>
+      <div className="home-room-inputs">
+        <label>Length (mm)<input name="length" type="number" min="2400" max="20000" step="0.1" required defaultValue={room.back + room.front} /></label>
+        <label>Width (mm)<input name="width" type="number" min="1200" max="30000" step="0.1" required defaultValue={room.left + room.right} /></label>
+        <label>Ceiling (mm)<input name="height" type="number" min="2100" max="6000" step="1" required defaultValue={room.height} /></label>
+      </div>
+      <button type="submit">Apply room dimensions</button>
+      {message && <p role="status">{message}</p>}
+    </form>
+    <p className="home-help">Select equipment to inspect. Drag to move; R rotates. On touch, long-press to move. Use Top for planning.</p>
+    <h2>Purchased equipment</h2>
+    <p className="home-help">{INVENTORY_PROVENANCE}</p>
+    <ul aria-label="Purchased inventory">
+      <li>REP PR-5000 · {INVENTORY.rack.posts} posts · {INVENTORY.rack.uprightInches}″ uprights · {INVENTORY.rack.mainBayInches}″ + {INVENTORY.rack.rearBayInches}″ bays · metallic black</li>
+      <li>REP Ares 2.0 · 80″ / 30″ / six-post package · stack capacity unconfirmed</li>
+      <li>REP AB-5200 2.0 · adjustable post · {INVENTORY.bench.pad} · {INVENTORY.bench.frame} frame and rails</li>
+      <li>REP QuickDraw × {INVENTORY.dumbbells.quantity} · final capacity unconfirmed</li>
+      <li>REP Colorado · {INVENTORY.bar.kilograms} kg · {INVENTORY.bar.finish}</li>
+    </ul>
+    <p className="home-help">Purchases remain listed when scene items are removed or changed. Added scene items do not become purchases.</p>
+    <p><b>REP Old School Iron · {PLATE_COUNT} plates · {PLATE_TOTAL} lb purchased</b><br />6 × 45; 2 each × 25, 10, 5, 2.5 lb.<br /><small>Initially shown on the bar; plate loads remain editable.</small></p>
+    <p><b>QuickDraw add-ons</b><br />Four 10-lb add-ons purchased. Final capacity unconfirmed; no PÉPIN substitution.</p>
+    <details><summary>Accessories & model coverage</summary><ul>{INVENTORY.accessories.map(a => <li key={a.name}><b>{a.name}</b><p>{a.note}</p>{'model' in a && <Link to="/parts/$partId" params={{ partId: a.model }}>Inspect existing model ↗</Link>}</li>)}</ul></details>
+    <h2>Current room layout</h2>
+    <div className="home-equipment">
+      <button disabled={!doc.uprights['front-left']} onClick={() => inspect('front-left')}><b>Rack layout</b><span>{Object.keys(doc.uprights).length} posts · {doc.profileId}</span><small>Inspect current components and placement</small></button>
+      {doc.systems?.filter(s => s.part === 'cable-ares2').map(s => <button key={s.id} onClick={() => inspect(s.id)}><b>REP Ares 2.0</b><span>80″ / 30″ / six-post package</span><small>Stack upgrade unconfirmed · current model: {s.params.upgrade ? 'upgraded' : 'standard'}</small></button>)}
+      {doc.floorItems?.map(item => <button key={item.id} onClick={() => inspect(item.id)}>
+        <b>{item.part === 'rep-ab-5200-2' ? 'REP AB-5200 2.0' : item.part === 'rep-quickdraw-dumbbell' ? 'REP QuickDraw' : item.part === 'rep-colorado-bar' ? 'REP Colorado · 20 kg' : item.part}</b>
+        <span>{item.part === 'rep-ab-5200-2' ? 'Current bench configuration · inspect angles and options' : item.part === 'rep-quickdraw-dumbbell' ? `Provisional capacity: ${item.params.set} lb · selected: ${item.params.weight} lb` : item.part === 'rep-colorado-bar' ? 'Current bar configuration · inspect finish and plate loads' : 'Added to layout'}</span>
+        <small>Assumed position · {Math.round(item.position[0])}, {Math.round(item.position[1])} mm · {Math.round(item.rotation * 180 / Math.PI)}°</small>
+      </button>)}
+    </div>
+    <details><summary>Assumptions checklist</summary><ul>{ASSUMPTIONS.map(a => <li key={a}>{a}</li>)}</ul></details>
+    <p className="home-credit">Adapted from Wes Bos’s BOS STRENGTH editor. Independent equipment reconstructions; trademarks belong to their owners. Local browser storage; export JSON for a backup.</p>
+  </section>;
+}

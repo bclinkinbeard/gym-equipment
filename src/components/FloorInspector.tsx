@@ -12,15 +12,15 @@ import { InspectorHeader } from './Inspector/InspectorHeader.tsx';
 import { Section } from './Inspector/Section.tsx';
 import { Choice, InspectorFooter, Swatches } from './Inspector/controls.tsx';
 import { removeSelectionWithUndo } from './Toast/undo-actions.ts';
-/** What the inspector shows: the item without its floor position (a drag moves it every frame), its colour and cradle. */
+/** What the inspector shows: the item including its editable floor position, its colour and cradle. */
 function floorView(state: BuilderSnapshot, id: string) {
   const item=state.doc.floorItems!.find(i=>i.id===id)!;
   return { item, color: state.doc.appearance?.overrides?.[id], cradle: item.cradle ? barCradles(state.resolved,barSpecOf(item)).find(c=>c.key===item.cradle)?.label ?? null : null };
 }
-const shown=(item: FloorItem)=>JSON.stringify({...item,position:undefined});
+const shown=(item: FloorItem)=>JSON.stringify(item);
 const sameView=(a: ReturnType<typeof floorView>, b: ReturnType<typeof floorView>)=>a.color===b.color && a.cradle===b.cradle && (a.item===b.item || shown(a.item)===shown(b.item));
 /** Controls come from the registry entry: one select per param, optional paint palette, rotation.
- * Handlers read the live document at event time, since a position-only change does not re-render this inspector. */
+ * Handlers read the live document at event time, so successive placement changes preserve the other coordinate. */
 export function FloorInspector({store,id}:{store:BuilderStore;id:string}) {
   const {item,color,cradle}=useStoreSelector(store,state=>floorView(state,id),sameView),part=floorPart(item.part)!;
   const live=()=>store.getSnapshot();
@@ -35,7 +35,8 @@ export function FloorInspector({store,id}:{store:BuilderStore;id:string}) {
   };
   return <><InspectorHeader store={store} part={item.part} /><div id="inspector" className="insp-body inspector-fields">
     <Section id="placement" title="Placement" badge={item.cradle ? 'parked' : `${Math.round(item.rotation*180/Math.PI)}°`}>
-      {!item.cradle && <label className="field"><span>Rotation (degrees)</span><NumericControl label={`${Noun} rotation`} value={item.rotation*180/Math.PI} min={-180} max={180} step={15} defaultValue={0} onGestureStart={store.beginGesture} onGestureEnd={store.endGesture} onValue={v=>store.updateFloor(id,{rotation:v*Math.PI/180})}/></label>}
+      {!item.cradle && ([0, 1] as const).map(axis => <label className="field" key={axis}><span>{axis === 0 ? 'X' : 'Z'} position (mm)</span><NumericControl label={`${Noun} ${axis === 0 ? 'X' : 'Z'} position`} value={item.position[axis]} min={-15000} max={15000} step={25} defaultValue={0} onGestureStart={store.beginGesture} onGestureEnd={store.endGesture} onValue={v => { const position: [number, number] = [...live().doc.floorItems!.find(i => i.id === id)!.position]; position[axis] = v; store.updateFloor(id, { position }); }} /></label>)}
+      {!item.cradle && <label className="field"><span>Rotation (degrees)</span><NumericControl label={`${Noun} rotation`} value={Math.round(item.rotation*180/Math.PI*1000)/1000} min={-180} max={180} step={15} defaultValue={0} onGestureStart={store.beginGesture} onGestureEnd={store.endGesture} onValue={v=>store.updateFloor(id,{rotation:v*Math.PI/180})}/></label>}
       {part.parks && <p className="note">{cradle ? `Parked in ${cradle}` : item.cradle ? 'Its cradle is gone — lying on the floor.' : 'On the floor · double-click to park in a cradle'}</p>}
       {item.cradle && <button type="button" onClick={()=>{const doc=structuredClone(live().doc),floor=doc.floorItems!.find(i=>i.id===id)!,at=live().resolved.find(r=>r.id===id)!;
         delete floor.cradle;floor.position=[at.position[0],-at.position[1]];floor.rotation=at.rotation[2];store.commit(doc);}}>Set on floor</button>}

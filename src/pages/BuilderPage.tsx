@@ -1,3 +1,5 @@
+import { ROOM_SIZE_NOTE } from '../home-gym/config.ts';
+import { HomeGymPanel } from '../home-gym/HomeGymPanel.tsx';
 import { HistoryTimeline } from '../components/HistoryTimeline.tsx';
 import { CommandPalette } from '../components/CommandPalette/CommandPalette.tsx';
 import { builderShortcutHandlers, type EditorApi } from '../components/CommandPalette/commands.ts';
@@ -49,6 +51,7 @@ import type {
 import "../../rack-generator/builder.css";
 import "../components/history-timeline.css";
 import "../components/MobileShell/mobile-shell.css";
+import "../home-gym/home-gym.css";
 const cleanName = (name: string) => name.replace(/^BOS STRENGTH\s*/, "");
 /** Display and search names per definitions list (computed once per worker load, shared by every component). */
 const namesCache = new WeakMap<readonly CatalogPart[], { name: (part: string) => string; lower: (part: string) => string; defaults: (part: string) => CatalogPart["defaults"] | undefined }>();
@@ -135,21 +138,14 @@ function PairControl({ store }: { store: BuilderStore }) {
 const CatalogPanel = memo(function CatalogPanel({ store }: { store: BuilderStore }) {
   return (
     <aside className="catalog-panel" data-sheet-panel="parts">
-      <div className="panel-heading">
-        <h1>Parts</h1>
-
-      </div>
-      <GalleryLauncher />
-      <PairControl store={store} />
-      <div id="catalog">
-        <SystemPlacementOptions store={store} />
-        <CompactCatalog store={store} />
-        <RackPresets store={store} />
-        <BrowseCategories />
-      </div>
+      <HomeGymPanel store={store} />
+      <details><summary>Upstream parts editor</summary>
+      <GalleryLauncher /><PairControl store={store} />
+      <div id="catalog"><SystemPlacementOptions store={store} /><CompactCatalog store={store} /><RackPresets store={store} /><BrowseCategories /></div>
+      <Link to="/gyms">Upstream example layouts ↗</Link>
+      </details>
       <div className="catalog-footer">
         <Link to="/library">Browse parts library ↗</Link>
-        <Link to="/gyms">Pre-built gym gallery ↗</Link>
         <Link to="/parts/$partId" params={{ partId: "upright" }}>Part detail viewer ↗</Link>
       </div>
     </aside>
@@ -242,8 +238,8 @@ function StageCaption({ store }: { store: BuilderStore }) {
   const { viewing, dimensions } = useStoreSelector(store, s => ({ viewing: s.timeline.viewing, dimensions: s.dimensions }), shallowEqual);
   return (
     <div className="stage-caption">
-      <span className="eyebrow">{viewing ? "Viewing history · edits apply to latest" : "Your rack"}</span>
-      <div id="dimensions">{dimensions}</div>
+      <span className="eyebrow">{viewing ? "Viewing history · edits apply to latest" : "Home gym · approximate layout"}</span>
+      <div id="dimensions">{dimensions}</div><p className="home-canvas-note">{ROOM_SIZE_NOTE}</p>
     </div>
   );
 }
@@ -329,7 +325,7 @@ export default function BuilderPage() {
     store,
     scene: () => controller.current,
     view: mode => { setView(mode); controller.current?.fit(mode); },
-    saveJSON: () => download(new Blob([store.exportJSON()], { type: "application/json" }), "bos-strength-rack.json"),
+    saveJSON: () => download(new Blob([store.exportJSON()], { type: "application/json" }), "home-gym.json"),
     loadJSON: () => importFile.current?.click(),
     openGyms: () => { void navigateRef.current({ to: "/gyms" }); },
     exportFile: format => requestExport(format),
@@ -359,12 +355,12 @@ export default function BuilderPage() {
     <div className="builder-page" data-layout={layout}>
       <div className="builder-shell" ref={shell}>
         <header className="toolbar">
-          <Link className="brand" to="/" aria-label="BOS STRENGTH rack builder">
+          <Link className="brand" to="/" aria-label="Home gym digital twin">
             <span className="brand-symbol" aria-hidden="true"><i /><i /><i /></span>
-            BOS STRENGTH<small>RACK BUILDER</small>
+            HOME GYM<small>LOCAL DIGITAL TWIN</small>
           </Link>
           <div className="project-heading">
-            <span className="live-dot" /> YOUR WORKSPACE
+            <span className="live-dot" /> PRIVATE WORKSPACE
           </div>
           <div className="toolbar-actions">
             {/* Toolbar actions slot (#203): components that belong in the top bar at every size. */}
@@ -382,7 +378,6 @@ export default function BuilderPage() {
             </button>
             <OverflowMenu>
               {/* Studio: every secondary action lives in this one menu at every size. */}
-              <Link className="gyms-link" to="/gyms" data-menu-close>Gym gallery</Link>
               <Link className="menu-only" to="/library" data-menu-close>Parts library ↗</Link>
               <span className="menu-divider" role="separator" />
               <ConfigManager store={store} />
