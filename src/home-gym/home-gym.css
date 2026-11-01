@@ -1,7 +1,6 @@
 .home-gym-panel { padding: 4px 0 12px; line-height: 1.5; }
 .home-gym-panel h1 { font-size: 25px; letter-spacing: -.8px; margin: 4px 0; }
 .home-gym-panel h2 { font-size: 12px; margin: 22px 0 9px; text-transform: uppercase; letter-spacing: .06em; }
-.home-kicker { font-size: 10px; letter-spacing: .1em; font-weight: 650; color: #416451; }
 .home-intro { color: #646b66; margin: 0 0 16px; }
 .home-provisional { padding: 12px; background: #f3edda; border-left: 3px solid #a8893e; border-radius: 4px; font-size: 12px; }
 .home-provisional strong, .home-provisional span { display: block; }

@@ -1,5 +1,7 @@
 import { HomeGymDock } from '../home-gym/HomeGymDock.tsx';
-import { EquipmentMarkers } from '../home-gym/EquipmentMarkers.tsx';
+import { Icon } from '../components/SelectionBar/icons.tsx';
+import { WorkspacePopover } from '../home-gym/WorkspacePopover.tsx';
+import { HomeSetupPicker } from '../home-gym/HomeSetupPicker.tsx';
 import { dockTargets, selectedDockTarget } from '../home-gym/dock-model.ts';
 import { panelPrefs, togglePanel, usePanelPrefs } from '../components/MobileShell/shell-state.ts';
 import { HomeGymPanel } from '../home-gym/HomeGymPanel.tsx';
@@ -95,7 +97,7 @@ function HistoryButtons({ store }: { store: BuilderStore }) {
         disabled={!canUndo}
         onClick={() => store.history("undo")}
       >
-        ↶
+        <Icon name="rotateLeft" /><span>Undo</span>
       </button>
       <button
         id="redo"
@@ -103,7 +105,7 @@ function HistoryButtons({ store }: { store: BuilderStore }) {
         disabled={!canRedo}
         onClick={() => store.history("redo")}
       >
-        ↷
+        <Icon name="rotateRight" /><span>Redo</span>
       </button>
     </div>
   );
@@ -115,6 +117,18 @@ function ExportControl({ store, controller }: { store: BuilderStore; controller:
       if (!controller.current) return Promise.reject(new Error('Rack scene is not ready.'));
       return controller.current.exportGLB();
     }} />;
+}
+function HomeWorkspaceMenu({ store, onManage }: { store: BuilderStore; onManage: () => void }) {
+  const { doc, hidden } = useStoreSelector(store, s => ({ doc: s.doc, hidden: s.hidden }), shallowEqual);
+  return <WorkspacePopover className="home-main-menu" label="Home gym menu" trigger="Home gym">{close => <>
+    <button type="button" className="workspace-menu-action" onClick={() => { close(); onManage(); }}>My gym & inventory</button>
+    {dockTargets(doc).filter(target => !hidden.includes(target.id)).map(target => <button type="button" className="workspace-menu-action" key={target.id} onClick={() => { close(); store.select(target.id); panelPrefs.set({ ...panelPrefs.get(), left: false, right: false }); }}>Adjust {target.marker.toLowerCase()}</button>)}
+    <div className="workspace-menu-divider" />
+    <button id="open-palette" type="button" className="workspace-menu-action" aria-haspopup="dialog" aria-keyshortcuts={ariaKeys('command-palette')}
+      onClick={() => { close(); openPanel('palette'); }}>Search actions and parts<kbd>{shortcutLabel('command-palette')}</kbd></button>
+    <HistoryButtons store={store} />
+    <button type="button" className="workspace-menu-action" onClick={() => { close(); openPanel('shortcuts'); }}>Keyboard shortcuts</button>
+  </>}</WorkspacePopover>;
 }
 function PairControl({ store }: { store: BuilderStore }) {
   // Unpairable parts show unchecked, not a disabled "pair on".
@@ -181,7 +195,15 @@ function useFloatingPanelInsets(shell: RefObject<HTMLDivElement | null>, viewpor
         return Math.max(0, side === 'left' ? panel.right - area.left : area.right - panel.left);
       };
       const dock = root.querySelector('.home-dock')?.getBoundingClientRect();
-      scene.setViewInsets({ top: 44, bottom: dock ? area.bottom - dock.top + 12 : 0, left: cover('.catalog-panel', 'left'), right: cover('.inspector-panel', 'right') });
+      const toolbar = root.querySelector('.toolbar')?.getBoundingClientRect();
+      const narrow = area.width <= 700;
+      const dockVisible = !!dock?.width;
+      scene.setViewInsets({
+        top: toolbar ? toolbar.bottom - area.top + 16 : 80,
+        bottom: narrow && dockVisible ? area.bottom - dock!.top + 16 : 16,
+        left: cover('.catalog-panel', 'left'),
+        right: Math.max(cover('.inspector-panel', 'right'), !narrow && dockVisible ? area.right - dock!.left + 16 : 0),
+      });
     };
     measure();
     const resize = new ResizeObserver(measure), toggles = new MutationObserver(measure);
@@ -214,13 +236,14 @@ function ContextualSelectionBar({ store, scene }: { store: BuilderStore; scene: 
   return compact ? null : <SelectionBar store={store} scene={scene} />;
 }
 function HomeNavigation({ scene, view, fit }: { scene: BuilderScene | null; view: BuilderView; fit: (mode?: BuilderView) => void }) {
-  return <div className="home-navigation" aria-label="View controls">
-    <button aria-label="Zoom out" onClick={() => scene?.zoom(1 / 1.2)}>−</button>
-    <button aria-label="Zoom in" onClick={() => scene?.zoom(1.2)}>+</button>
-    <button onClick={() => fit()}>Fit</button>
-    <select aria-label="Camera view" value={view} onChange={e => fit(e.target.value as BuilderView)}>{Object.entries(VIEW_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
-    <details><summary aria-label="Navigation help">?</summary><div className="home-navigation-help">Drag empty space to orbit. Right-drag to pan. Scroll to zoom. Drag equipment to move it.<button onClick={() => openPanel('shortcuts')}>Keyboard shortcuts</button></div></details>
-  </div>;
+  return <WorkspacePopover className="home-view-menu" label="Camera controls" trigger={VIEW_LABEL[view]}>{close => <>
+    <h2>View</h2>
+    <div className="home-view-options" role="group" aria-label="Camera view">{Object.entries(VIEW_LABEL).map(([key, label]) =>
+      <button type="button" key={key} aria-pressed={view === key} onClick={() => { fit(key as BuilderView); close(); }}>{label}</button>)}</div>
+    <button type="button" className="workspace-menu-action" onClick={() => { fit(); close(); }}><Icon name="focus" />Fit equipment in view</button>
+    <div className="home-zoom-actions"><button type="button" onClick={() => scene?.zoom(1 / 1.2)}>Zoom out</button><button type="button" onClick={() => scene?.zoom(1.2)}>Zoom in</button></div>
+    <details className="home-navigation-help"><summary>Navigation help</summary><p>Drag empty space to orbit. Right-drag to pan. Scroll to zoom. Select equipment to adjust it.</p></details>
+  </>}</WorkspacePopover>;
 }
 /** `(pointer: coarse)`: the primary input is a finger (placement hints use touch wording, #215). */
 const COARSE = "(pointer: coarse)";
@@ -326,24 +349,21 @@ export default function BuilderPage() {
     setView(mode);
     controller.current?.fit(mode);
   };
+  const openMyGym = () => {
+    store.select(null);
+    panelPrefs.set({ ...panelPrefs.get(), left: true, right: false });
+  };
   return (
     <div className="builder-page home-gym-ui" data-layout="desktop">
       <div className="builder-shell" ref={shell}>
         <header className="toolbar">
-          <Link className="brand" to="/" aria-label="Home gym digital twin">
-            <span className="brand-symbol" aria-hidden="true"><i /><i /><i /></span>
-            HOME GYM<small>LOCAL DIGITAL TWIN</small>
-          </Link>
-          <div className="project-heading">
-            <span className="live-dot" /> PRIVATE WORKSPACE
-          </div>
-          <button className="home-my-gym" aria-expanded={panels.left} onClick={() => togglePanel('left')}>My gym</button>
+          <HomeWorkspaceMenu store={store} onManage={openMyGym} />
+          <HomeSetupPicker store={store} onManage={openMyGym} />
+          <HomeNavigation scene={scene} view={view} fit={fit} />
         </header>
         <main className="stage">
           <div id="viewport" ref={viewport} />
-            <HomeNavigation scene={scene} view={view} fit={fit} />
-            <EquipmentMarkers store={store} scene={scene} />
-            <HomeGymDock store={store} onAdvanced={() => panelPrefs.set({ ...panelPrefs.get(), right: true, left: false })} />
+          <HomeGymDock store={store} hidden={panels.right} onAdvanced={() => panelPrefs.set({ ...panelPrefs.get(), right: true, left: false })} />
           <PanelToggles shell={shell} />
           <ContextualInspector store={store} />
           <PlacementHint store={store} />
@@ -359,14 +379,6 @@ export default function BuilderPage() {
           <CatalogPanel store={store}>
           <div className="toolbar-actions">
             {/* Keep the existing editor actions available in My gym. */}
-            <div className="toolbar-slot" data-slot="toolbar-actions">
-              <button id="open-palette" className="palette-launch" aria-haspopup="dialog" aria-keyshortcuts={ariaKeys("command-palette")}
-                title={`Search actions and parts (${shortcutLabel("command-palette")})`} onClick={() => openPanel("palette")}>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" /><path d="m11 11 3.5 3.5" /></svg>
-                <span className="palette-launch-label">Search</span><kbd aria-hidden="true">{shortcutLabel("command-palette")}</kbd>
-              </button>
-            </div>
-            <HistoryButtons store={store} />
             <button type="button" className="toolbar-add primary" aria-haspopup="dialog" aria-label="Add parts" onClick={() => openGallery()}>
               {/* The narrowest phones show "+ Add" (#215). */}
               <span aria-hidden="true">+</span><span className="toolbar-add-label">Add<span className="toolbar-add-noun"> parts</span></span>

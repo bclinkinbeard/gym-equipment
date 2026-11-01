@@ -14,7 +14,6 @@ export function HomeGymPanel({ store }: { store: BuilderStore }) {
   const [message, setMessage] = useState('');
   const inspect = (id: string) => { store.select(id); };
   return <section className="home-gym-panel" aria-label="My gym inventory">
-    <div className="home-kicker">PRIVATE · ON THIS DEVICE</div>
     <h1>My home gym</h1>
     <p className="home-intro">Your equipment. A layout to refine.</p>
     <ExerciseSetupsPanel store={store} />
