@@ -22,7 +22,20 @@ export function buildS24(api: ManifoldAPI): SolidPart[] {
       K.bar(P(950, 450), P(365, 900), 95, 120, 12));
     K.add('Flywheel', F.plasticGrey, K.disc(P(330, 400), 'x', 470, 85));
     K.add('Flywheel trim', black, K.disc(P(330, 400), 'x', 425, 92));
-    K.add('Drive housing', F.plastic, K.hull([K.disc(P(900, 390), 'x', 310, 120), K.disc(P(330, 400), 'x', 200, 120)]));
+    const guard = K.hull([K.disc(P(900, 390), 'x', 310, 120), K.disc(P(330, 400), 'x', 200, 120)]);
+    const guardWindow = K.hull([K.bar(P(570, 365, -59), P(710, 390, -59), 8, 70, 3)]);
+    const otherRelief = K.bar(P(570, 365, 59), P(710, 390, 59), 8, 70, 3);
+    K.add('Drive housing', F.plastic, K.cut(guard, [guardWindow, otherRelief]));
+    for (const side of [-1, 1]) {
+      K.add('Drive guard ribs', black, K.bar(P(540, 305, side * 63), P(730, 335, side * 63), 8, 14, 4));
+      K.add('Crank hubs', F.plasticGrey, K.disc(P(900, 390, side * 67), 'x', 165, 12));
+    }
+    // Empty bottle cage on the sloping central tube; no bottle is included in the product.
+    K.add('Bottle cage', F.plastic, K.bar(P(690, 710), P(780, 615), 82, 8, 4),
+      K.pipe([P(685, 740, -43), P(795, 630, -43), P(800, 610, 0), P(795, 630, 43), P(685, 740, 43)], 9, 12));
+    K.add('Inner handlebar bridge', F.foam, K.pipe([P(420, 1115, -214), P(320, 1190, -115), P(300, 1205), P(320, 1190, 115), P(420, 1115, 214)], 30));
+    K.add('Saddle carriage', F.plasticGrey, K.bar(P(1010, 1000), P(1190, 1000), 50, 30, 5));
+    K.add('Carriage lever', F.plastic, K.rod(P(1140, 990), P(1150, 940), 16), K.bar(P(1150, 940), P(1220, 940), 20, 15, 5));
     for (const side of [-1, 1] as const) {
       const pedal = P(900 + side * 100, 390 - side * 137, side * 140);
       K.add('Cranks', F.steel, K.bar(P(900, 390, side * 76), pedal, 18, 30, 5));
@@ -37,12 +50,13 @@ export function buildS24(api: ManifoldAPI): SolidPart[] {
     }
     K.add('Adjustable posts', F.plasticGrey, K.bar(P(370, 870), P(410, 1110), 48, 55, 5), K.bar(P(1060, 900), P(1100, 1030), 40, 48, 4));
     K.add('Saddle', F.foam, K.hull([K.pad(230, 100, 48, 30, P(1140, 1030)), K.pad(65, 95, 38, 22, P(1000, 1030))]));
-    for (const [s, z] of [[430, 850], [1100, 930]]) K.add('Adjustment knobs', F.plastic, K.disc(P(s, z, 68), 'x', 50, 32, 24));
+    for (const [s, z] of [[430, 850], [1100, 930]]) K.add('Adjustment handles', F.plastic,
+      K.disc(P(s, z, 68), 'x', 36, 28, 24), K.bar(P(s, z, 80), P(s + 65, z - 20, 80), 16, 18, 5));
     K.add('Resistance knob', F.plastic, K.disc(P(470, 900), 'z', 52, 35));
-    K.add('Screen mast', black, K.bar(P(230, 1140), P(190, H - 220), 55, 50, 6));
+    K.add('Screen mast', black, K.pipe([P(370, 1110), P(260, 1080), P(120, 1080), P(120, H - 220)], 48, 20));
     K.screen(548, 430, 38, P(180, H - 215), [0, 1, 0], [0, 0, 1], [531, 299]);
     K.add('Speaker and fan strip', F.plasticGrey, K.box([520, 8, 74], P(185, H - 380)));
-    for (let i = -7; i <= 7; i++) K.add('Fan grille', F.plastic, K.box([20, 2, 52], P(190, H - 380, i * 31)));
+    for (let i = 0; i < 6; i++) for (const x of [-174, 0, 174]) K.add('Fan grille', F.plastic, K.box([154, 2, 3], P(190, H - 405 + i * 10, x)));
   });
 }
 
@@ -54,26 +68,37 @@ export function buildEverlastBag(api: ManifoldAPI, p: NumericParams): SolidPart[
     const fabric = finish('source', '#17181b', 0, .95);
     K.add('Bag body', fabric, K.lathe([[0, 0], [D / 2 - 20, 0], [D / 2, 22], [D / 2, H - 22], [D / 2 - 20, H], [0, H]], [0, 0, 0], 'z', 64));
     for (const z of [28, H - 28]) K.add('Stitched seams', F.plasticGrey, K.ring([0, 0, z], 'z', D, D - 3, 3, 64));
-    for (const x of [-1, 1]) for (const y of [-1, 1]) K.add('Suspension webbing', fabric, K.bar([x * D * .3, y * D * .3, H - 95], [x * 12, y * 12, H + 335], 24, 4));
+    for (const x of [-1, 1]) for (const y of [-1, 1]) K.add('Suspension webbing', fabric, K.bar([x * D * .35, y * D * .35, H - 95], [x * 12, y * 12, H + 335], 24, 4));
     K.add('Suspension ring', F.steel, K.hoop([0, 0, H + 370], 'y', 52, 8, 32));
     const top = p.mountHeight - p.bottomHeight, mw = 438.2, md = 342.9;
     const mount = finish('source', '#232528', .45, .5);
-    K.add('Spider mount perimeter', mount,
-      K.box([mw, 30, 12], [0, -md / 2 + 15, top - 6]), K.box([mw, 30, 12], [0, md / 2 - 15, top - 6]),
-      K.box([30, md, 12], [-mw / 2 + 15, 0, top - 6]), K.box([30, md, 12], [mw / 2 - 15, 0, top - 6]));
-    K.add('Spider swivel', mount, K.disc([0, 0, top - 105], 'z', 80, 16), K.hoop([0, 0, top - 130], 'y', 36.8, 8, 24));
+    const plate = K.pad(mw, md, 8, 12, [0, 0, top - 8]);
+    const opening = K.pad(mw - 90, md - 100, 12, 62, [0, 0, top - 10]);
+    const slots = [-1, 1].flatMap(sx => [-1, 1].map(sy => K.pad(12, 28, 12, 5, [sx * (mw / 2 - 16), sy * (md / 2 - 25), top - 10])));
+    K.add('Spider mounting plate', mount, K.cut(plate, [opening, ...slots]));
+    K.add('Spider swivel', mount, K.disc([0, 0, top - 105], 'z', 90, 16), K.hoop([0, 0, top - 130], 'y', 36.8, 8, 24));
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      K.add('Hub bolts', F.steel, K.disc([32 * Math.cos(angle), 32 * Math.sin(angle), top - 116], 'z', 12, 8, 6));
+    }
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-      const a: Vec3 = [sx * 160, sy * 115, top - 22], b: Vec3 = [sx * 26, sy * 26, top - 100];
-      K.add('Spider support arms', mount, K.bar([sx * 180, sy * 70, top - 12], [sx * 34, sy * 12, top - 100], 16, 7));
-      K.add('Mount bolts', F.steel, K.disc([sx * (mw / 2 - 15), sy * (md / 2 - 45), top - 17], 'z', 18, 10, 6));
+      K.add('Corner gussets', mount, K.slab([[sx * (mw / 2 - 28), sy * (md / 2 - 20)], [sx * 80, sy * (md / 2 - 20)], [sx * (mw / 2 - 28), sy * 55]], top - 14, 6, 4));
+      // Links and springs have staggered outer anchors, alternating around the hub.
+      const a: Vec3 = [sx * 95, sy * 140, top - 22], b: Vec3 = [sx * 14, sy * 35, top - 100];
+      K.add('Spider support arms', mount, K.bar([sx * 180, sy * 70, top - 15], [sx * 38, sy * 10, top - 100], 20, 8, 3));
+      for (const at of [[sx * 180, sy * 70, top - 20], [sx * 95, sy * 140, top - 20]] as Vec3[]) K.add('Mount bolts', F.steel, K.disc(at, 'z', 18, 10, 6));
       const delta = b.map((v, i) => v - a[i]), length = Math.hypot(...delta), d = delta.map(v => v / length);
       const u = [-d[1], d[0], 0], ul = Math.hypot(...u); for (let i = 0; i < 3; i++) u[i] /= ul;
       const v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
       const points: Vec3[] = Array.from({ length: 81 }, (_, i) => {
-        const t = i / 80, angle = t * Math.PI * 16;
-        return a.map((value, j) => value + delta[j] * t + 10 * (u[j] * Math.cos(angle) + v[j] * Math.sin(angle))) as Vec3;
+        const t = .1 + .8 * i / 80, angle = i / 80 * Math.PI * 20;
+        return a.map((value, j) => value + delta[j] * t + 8 * (u[j] * Math.cos(angle) + v[j] * Math.sin(angle))) as Vec3;
       });
-      K.add('Spider suspension springs', F.steel, K.pipe(points, 4, 6));
+      K.add('Spider suspension springs', F.steel, K.pipe(points, 3, 6), K.rod(a, points[0], 3, 8), K.rod(points[points.length - 1], b, 3, 8));
+      K.add('Spring eyes', F.steel, K.hoop(a, 'z', 12, 3, 16, 6), K.hoop(b, 'z', 12, 3, 16, 6));
+    }
+    for (const x of [-1, 1]) for (const y of [-1, 1]) {
+      K.add('Strap anchor stitching', F.plasticGrey, K.bar([x * D * .35, y * D * .35, H - 92], [x * D * .35, y * D * .35, H - 30], 27, 5));
     }
     const chainBottom = H + 396, chainTop = top - 148;
     const links = Math.max(2, Math.ceil((chainTop - chainBottom) / 25));
@@ -95,9 +120,7 @@ export function buildEverlastBag(api: ManifoldAPI, p: NumericParams): SolidPart[
 export const definitions = [
   floorDefinition(S24, api => buildS24(api)),
   floorDefinition(COMMERCIAL_2450, (api, p) => {
-    const parts = buildTreadmill(api, NT_2450_SPEC, p, COMMERCIAL_2450.id);
-    for (const part of parts) if (part.name === 'Speaker bar fabric') { part.color = '#adb0b5'; part.metalness = .5; }
-    return parts;
+    return buildTreadmill(api, NT_2450_SPEC, p, COMMERCIAL_2450.id);
   }),
   floorDefinition(EQUINOX, api => buildEquinox(api)),
   floorDefinition(EVERLAST_BAG, buildEverlastBag),

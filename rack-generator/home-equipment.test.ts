@@ -73,3 +73,63 @@ test('Everlast defaults use the owner-confirmed body dimensions', () => {
   assert.equal(EVERLAST_BAG.defaults.diameter, 355.6);
   assert.equal(EVERLAST_BAG.defaults.length, 1099.82);
 });
+
+test('2450 has a 22 × 60 inch belt and folds the deck without lifting the console', () => {
+  const definition = definitions.find(d => d.id === 'nordictrack-commercial-2450')!;
+  const down = definition.build(api, { pose: 0 }), folded = definition.build(api, { pose: 1 });
+  const bounds = (parts: typeof down, name: string) => parts.find(p => p.name === name)!.solid.boundingBox();
+  try {
+    const belt = bounds(down, 'Running belt');
+    assert.ok(Math.abs(belt.max[0] - belt.min[0] - 558.8) < .1);
+    assert.ok(Math.abs(belt.max[1] - belt.min[1] - 1524) < .1);
+    const raised = bounds(folded, 'Running belt');
+    assert.ok(raised.max[2] > belt.max[2] + 1000);
+    assert.ok(raised.max[1] - raised.min[1] < 1000);
+    const consoleDown = bounds(down, 'Console'), consoleUp = bounds(folded, 'Console');
+    assert.deepEqual([consoleUp.min[2], consoleUp.max[2]], [consoleDown.min[2], consoleDown.max[2]]);
+    // The tray floors sit below the console rim, leaving usable recesses.
+    assert.ok(bounds(down, 'Accessory tray liners').max[2] < consoleDown.max[2] - 20);
+    assert.ok(bounds(down, 'Fan grille').max[2] < bounds(down, 'Display bezel').min[2], 'fan sits below the screen');
+  } finally { [...down, ...folded].forEach(p => p.solid.delete()); }
+});
+
+test('bag height adjustment extends suspension while the body and ceiling plate retain their shapes', () => {
+  const definition = definitions.find(d => d.id === 'everlast-heavy-bag')!;
+  const low = definition.build(api, EVERLAST_BAG.defaults);
+  const high = definition.build(api, { ...EVERLAST_BAG.defaults, mountHeight: 3000 });
+  try {
+    const part = (parts: typeof low, name: string) => parts.find(p => p.name === name)!.solid;
+    assert.deepEqual(part(low, 'Bag body').boundingBox(), part(high, 'Bag body').boundingBox());
+    assert.ok(Math.abs(part(low, 'Spider mounting plate').volume() - part(high, 'Spider mounting plate').volume()) < .01);
+    const lo = part(low, 'Spider mounting plate').boundingBox(), hi = part(high, 'Spider mounting plate').boundingBox();
+    assert.ok(Math.abs(hi.max[2] - lo.max[2] - 300) < .01);
+    assert.ok(part(high, 'Adjustable suspension chain').boundingBox().max[2] > part(low, 'Adjustable suspension chain').boundingBox().max[2] + 290);
+    // A central opening is real geometry, not a dark decal covering a solid plate.
+    const probe = api.Manifold.cube([100, 100, 20], true).translate([0, 0, lo.max[2] - 4]);
+    const overlap = part(low, 'Spider mounting plate').intersect(probe);
+    try { assert.equal(overlap.volume(), 0); } finally { overlap.delete(); probe.delete(); }
+  } finally { [...low, ...high].forEach(p => p.solid.delete()); }
+});
+
+test('S24 inner handlebar bridge joins the outer grips', () => {
+  const parts = definitions.find(d => d.id === 'nordictrack-s24')!.build(api, {});
+  try {
+    const bridge = parts.find(p => p.name === 'Inner handlebar bridge')!.solid;
+    const grips = parts.find(p => p.name === 'Handlebar')!.solid;
+    const intersection = bridge.intersect(grips);
+    try { assert.ok(intersection.volume() > 100, 'bridge must physically join the handlebar'); }
+    finally { intersection.delete(); }
+  } finally { parts.forEach(p => p.solid.delete()); }
+});
+
+test('S24 screen support stays behind the display glass', () => {
+  const parts = definitions.find(d => d.id === 'nordictrack-s24')!.build(api, {});
+  try {
+    const mast = parts.find(p => p.name === 'Screen mast')!.solid;
+    for (const name of ['Glossy display glass', 'Speaker and fan strip', 'Fan grille']) {
+      const face = parts.find(p => p.name === name)!.solid;
+      const overlap = mast.intersect(face);
+      try { assert.equal(overlap.volume(), 0, name); } finally { overlap.delete(); }
+    }
+  } finally { parts.forEach(p => p.solid.delete()); }
+});

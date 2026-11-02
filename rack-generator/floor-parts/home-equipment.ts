@@ -1,12 +1,21 @@
 /** Owner equipment. Published envelopes and provisional choices: ../research/home-equipment.md. */
 import { defineFloorPart } from '../floor-part.ts';
-import { inch, NT_1750_SPEC, treadFootprint, type TreadmillSpec } from './cardio.ts';
+import { inch, treadFootprint, type TreadmillSpec } from './cardio.ts';
 
 export const S24_SIZE = { width: inch(21.7), depth: inch(55.8), height: inch(61.5) };
 export const EQUINOX_SIZE = { width: inch(50.9), depth: inch(45.9), height: inch(77.7) };
 export const NT_2450_SPEC: TreadmillSpec = {
-  ...NT_1750_SPEC, L: inch(81.25), W: inch(39.25), H: inch(59.25),
-  display: { w: 550, h: 385, t: 42, glass: [487, 274], s: 300, top: inch(59.25), tilt: 8 },
+  // 2022 model, independent of the later 1750. Small sections and folded height are visual estimates.
+  L: inch(81.25), W: inch(39.25), H: inch(59.25), stepUp: 254,
+  belt: [inch(22), inch(60)],
+  deck: { w: 820, front: inch(81.25) - inch(60) - 70, bottom: 88, rail: 262, cap: 70 },
+  hood: { s0: 110, s1: 510, h: 320, w: 800 },
+  base: { rear: 1120, w: 800, h: 70 }, frame: 'z',
+  upright: { s0: 90, h0: 20, s1: 915, h1: 1060, depth: 100, thick: 70, x: 460, arm: [280, 1090] },
+  console: 'nt2450',
+  display: { w: 550, h: 330, t: 42, glass: [487, 274], s: 300, top: inch(59.25), tilt: 8 },
+  fold: { s: 480, h: 170, L: 1120, H: 1750 },
+  colors: { frame: '#202124', accent: '#c8102e', trim: '#303236' }, brand: 'NordicTrack',
 };
 const vendor = (brand: string, url: string, product: string, reconstruction: string) => ({
   vendor: brand, url, credit: `${brand} — ${product}`, trademark: `${brand} trademarks belong to their respective owners.`,

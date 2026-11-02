@@ -6,7 +6,7 @@ import { treadDeckProfile, treadFoldAngle, treadRearFeet, type TreadmillSpec } f
 import { F, finish, withCardioKit, type CardioKit, type Finish } from './cardio-kit.ts';
 import { sideWord } from './cardio-bikes.ts';
 
-const DECK_GROUPS = ['Deck frame', 'Foot rails', 'Running belt', 'Rear end caps', 'Rear feet', 'Deck lettering', 'Deck accents', 'Deck stripe'];
+const DECK_GROUPS = ['Deck frame', 'Foot rails', 'Running belt', 'Rear end caps', 'Rear feet', 'Deck lettering', 'Deck accents', 'Deck stripe', 'Rail grooves'];
 /** Rounded side-profile slab: points [s, h] extruded across x0..x0+t. */
 const profile = (K: CardioKit, pts: Vec2[], x0: number, t: number, round = 0) => K.plate(pts.map(([s, h]) => [s - K.L / 2, h] as Vec2), x0, t, round);
 function display(K: CardioKit, t: TreadmillSpec, housing: Finish = F.bezel, offset = 0) {
@@ -51,6 +51,15 @@ export function buildTreadmill(api: ManifoldAPI, t: TreadmillSpec, p: NumericPar
     if (t.console !== 'sole' && t.console !== 'horizon') for (const x of [-1, 1] as const) {
       const y = P(t.L - 330, 0)[1], z = (t.deck.bottom + t.stepUp) / 2;
       sideWord(K, t.brand, (t.stepUp - t.deck.bottom) * .32, [0, y - 1, z], [0, y + 1, z], .5, x, half, ['Deck lettering', finish('source', '#c9cbcd', .2, .5)], 360);
+    }
+    if (t.console === 'nt2450') {
+      // Recessed longitudinal grip channels remain attached to the moving rails.
+      const grooves: Manifold[] = [];
+      for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
+        const x = side * (t.belt[0] / 2 + 28 + i * 19);
+        grooves.push(K.span(P(beltS0 + 10, t.deck.rail - 3, x - 2), P(t.L - 125, t.deck.rail + 2, x + 2)));
+      }
+      K.transformGroups(['Foot rails'], rail => K.cut(rail, grooves));
     }
     // ---- Fold: rotate the deck assembly about the hinge (and gas strut between base and deck).
     const hinge: Vec3 = t.fold ? P(t.fold.s, t.fold.h) : P(0, 0), angle = folded ? treadFoldAngle(t) : 0;
@@ -161,6 +170,25 @@ const consoles: Record<TreadmillSpec['console'], (K: CardioKit, t: TreadmillSpec
     K.add('Display mount', finish('source', '#141517', .1, .5), K.bar(P(d.back + 20, ah + 30), P(d.back + 20, d.z - t.display.h / 2 + 10), 90, 40, 10));
     const w = K.word('NordicTrack', 18, [0, d.back - K.L / 2 + t.display.t + 1.3, d.z + t.display.h / 2 - 20], [1, 0, 0], [0, 0, 1], .6, 150);
     if (w) K.add('Console lettering', finish('source', '#c9cbcd', .1, .5), w);
+  },
+  /** NTL17122: separate touchscreen above a broad tray console and central fan. */
+  nt2450(K, t, c) {
+    const P = K.P, [s, h] = c.armTop, width = t.W - 100;
+    const consoleBody = K.pad(width, 235, 78, 30, P(s + 65, h - 30));
+    const recesses = [-1, 1].map(side => K.pad(140, 150, 80, 20, P(s + 75, h + 5, side * (width / 2 - 100))));
+    K.add('Console', F.plasticGrey, K.cut(consoleBody, recesses));
+    for (const side of [-1, 1]) {
+      K.add('Accessory tray liners', F.rubber, K.pad(128, 138, 3, 16, P(s + 75, h + 5, side * (width / 2 - 100))));
+      for (let i = 0; i < 6; i++) K.add('Quick control keys', F.plastic, K.pad(23, 18, 3, 3, P(s + 155, h + 49, side * (70 + i * 30))));
+    }
+    K.add('Fan housing', F.plastic, K.pad(390, 62, 45, 16, P(s - 5, h + 35)));
+    for (let i = 0; i < 6; i++) K.add('Fan grille', F.steel, K.box([350, 2, 3], P(s + 27, h + 50 + i * 5)));
+    K.add('Safety key', c.accent, K.disc(P(s + 165, h + 47), 'z', 32, 8, 24));
+    K.add('Safety tether', F.rubber, K.pipe([P(s + 165, h + 47), P(s + 195, h - 40), P(s + 210, h - 330), P(s + 215, h - 365), P(s + 225, h - 330)], 3, 8));
+    K.add('Safety clip', F.plastic, K.box([16, 8, 32], P(s + 225, h - 320)));
+    const d = display(K, t);
+    K.add('Display swivel support', F.plastic, K.bar(P(d.back + 20, h + 55), P(d.back + 20, d.z - t.display.h / 2 + 30), 65, 42, 8));
+    K.add('Display pivot', F.steel, K.disc(P(d.back + 20, d.z - 90), 'x', 55, 90, 24));
   },
   /** NordicTrack T 6.5 S: black console with silver side panels and blue LCD, handrails, tablet shelf. */
   nt65(K, t, c) {

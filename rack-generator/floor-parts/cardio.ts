@@ -12,7 +12,7 @@ type Vec2 = [number, number];
 
 // ------------------------------------------------------------------------------------------------ treadmills
 export type TreadFrame = 'post' | 'z';
-export type TreadConsole = 'sole' | 'horizon' | 'nt' | 'nt65' | 'proform' | 'peloton';
+export type TreadConsole = 'sole' | 'horizon' | 'nt' | 'nt2450' | 'nt65' | 'proform' | 'peloton';
 export interface TreadmillSpec {
   /** Published assembled length, width, height (mm). */ L: number; W: number; H: number;
   /** Belt top above the floor (published step-up where given). */ stepUp: number;
