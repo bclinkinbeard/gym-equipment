@@ -20,6 +20,7 @@ import { definitions as kettlebells } from './parts/kettlebells.ts';
 import { definitions as repBenches } from './parts/rep-benches.ts';
 import { definitions as benches } from './parts/benches.ts';
 import { definitions as ergs } from './parts/ergs.ts';
+import { definitions as homeEquipment } from './parts/home-equipment.ts';
 import { definitions as cardio } from './parts/cardio.ts';
 import { definitions as conditioning } from './parts/conditioning.ts';
 import { definitions as strongman } from './parts/strongman.ts';
@@ -51,6 +52,7 @@ const floor: PartDefinition[] = [
   ...benches,
   ...ergs,
   ...cardio,
+  ...homeEquipment,
   ...conditioning,
   ...strongman,
   ...hypers,

@@ -23,6 +23,7 @@ import { PARTS as KETTLEBELLS } from './floor-parts/kettlebells.ts';
 import { PARTS as REP_BENCHES } from './floor-parts/rep-benches.ts';
 import { PARTS as BENCHES } from './floor-parts/benches.ts';
 import { PARTS as ERGS } from './floor-parts/ergs.ts';
+import { PARTS as HOME_EQUIPMENT } from './floor-parts/home-equipment.ts';
 import { PARTS as CARDIO } from './floor-parts/cardio.ts';
 import { PARTS as CONDITIONING } from './floor-parts/conditioning.ts';
 import { PARTS as STRONGMAN } from './floor-parts/strongman.ts';
@@ -38,7 +39,7 @@ export * from './floor-part.ts';
 export const FLOOR_PARTS = [
   NIGHTHAWK, POWERBLOCK, PEPIN_DUMBBELL, PEPIN_STAND, BARBELL,
   ...POWER_BARS, ...SPECIALTY_BARS, ...TRAP_CURL_AXLE_BARS, ...FIXED_DUMBBELLS, ...ADJUSTABLE_DUMBBELLS, ...KETTLEBELLS,
-  ...REP_BENCHES, ...BENCHES, ...ERGS, ...CARDIO, ...CONDITIONING, ...STRONGMAN, ...HYPERS, ...LEG_MACHINES,
+  ...REP_BENCHES, ...BENCHES, ...ERGS, ...CARDIO, ...HOME_EQUIPMENT, ...CONDITIONING, ...STRONGMAN, ...HYPERS, ...LEG_MACHINES,
   ...BELT_SQUAT_MACHINES, ...CABLE_TOWERS, ...FLOOR_STORAGE, ...FLOOR_ACCESSORIES, ...LEFTOVERS, ...DECOR,
 ] as const;
 export type FloorPartId = (typeof FLOOR_PARTS)[number]['id'];
