@@ -1,3 +1,4 @@
+import { clearZoomPosition } from './zoom-clearance.ts';
 import { interactionHighlight } from './interaction-highlight.ts';
 import { rotationMode } from '../../rack-generator/assembly.ts';
 import { pickupAppearance, cloneAppliedAssembly } from './pickup-materials.ts';
@@ -152,6 +153,23 @@ export function createBuilderScene(
   const camera = new THREE.PerspectiveCamera(35, 1, 1, 40000),
     controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
+  controls.zoomToCursor = true;
+  controls.minDistance = 100;
+  controls.maxDistance = 40000;
+  let wheelZoomStart: THREE.Vector3 | null = null;
+  function finishZoom(from: THREE.Vector3) {
+    scene.updateMatrixWorld(true);
+    const safe = clearZoomPosition(from, camera.position, [assemblyRoot, floor.mesh, walls.group]);
+    const correction = safe.clone().sub(camera.position);
+    camera.position.copy(safe);
+    controls.target.add(correction);
+    camera.updateMatrixWorld();
+    invalidate();
+  }
+  const finishWheelZoom = () => {
+    if (wheelZoomStart) finishZoom(wheelZoomStart);
+    wheelZoomStart = null;
+  };
   // Fingers: one orbits, two pan and pinch-zoom together (explicit so a three.js default change cannot move them).
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   let updatingControls = false;
@@ -930,7 +948,12 @@ export function createBuilderScene(
   }
   /** Alt/⌥ + scroll rotates (#217); a plain scroll falls through to OrbitControls and zooms, even over a part. */
   const onWheel = (event: WheelEvent) => {
-    if (snapshot.systemChoice || !wheelRotates(event)) return;
+    if (!wheelRotates(event)) {
+      stopBuild(); flight = null;
+      wheelZoomStart = camera.position.clone();
+      return;
+    }
+    if (snapshot.systemChoice) return;
     const floorId = floorDrag?.id ?? hoveredId ?? (snapshot.selection.length === 1 ? snapshot.selected : null);
     const floorItem = store.getAppliedDoc().floorItems?.find(i => i.id === floorId && !i.cradle && !frozen(i.id));
     const mounted = rotationTarget();
@@ -1265,6 +1288,7 @@ export function createBuilderScene(
     dropPlacement(event);
   };
   renderer.domElement.addEventListener("wheel", onWheel, { capture: true, passive: false });
+  renderer.domElement.addEventListener("wheel", finishWheelZoom);
   renderer.domElement.addEventListener("dblclick", onDoubleClick);
   renderer.domElement.addEventListener("pointerdown", onPointerDown, true);
   renderer.domElement.addEventListener("pointermove", onPointerMove);
@@ -1471,10 +1495,8 @@ export function createBuilderScene(
     roomScenery.follow(camera);
     camera.far = Math.max(40000, camera.position.distanceTo(focus) * 4);
     [fog.near, fog.far] = fogRange(camera.position.distanceTo(focus));
-    camera.near = Math.max(
-      0.5,
-      camera.position.distanceTo(focus) / 200,
-    );
+    // A fixed close plane avoids slicing nearby equipment while looking across the room.
+    camera.near = 2;
     camera.updateProjectionMatrix();
     positionHandles();
     if (lighting.key.shadow.needsUpdate) renderer.shadowMap.needsUpdate = true;
@@ -1537,9 +1559,10 @@ export function createBuilderScene(
     zoom(factor) {
       if (!Number.isFinite(factor) || factor <= 0) return;
       stopBuild(); flight = null;
+      const from = camera.position.clone();
       const offset = camera.position.clone().sub(controls.target);
       offset.setLength(THREE.MathUtils.clamp(offset.length() / factor, 100, 40000));
-      camera.position.copy(controls.target).add(offset); controls.update(); invalidate();
+      camera.position.copy(controls.target).add(offset); controls.update(); finishZoom(from);
     },
     highlight(id) { externalHighlight = id; refreshHighlights(); },
     refitOnNextBuild() {
@@ -1614,6 +1637,7 @@ export function createBuilderScene(
       document.removeEventListener("keydown",floorKey);
       renderer.domElement.removeEventListener("webglcontextrestored", invalidate);
       renderer.domElement.removeEventListener("wheel", onWheel, true);
+      renderer.domElement.removeEventListener("wheel", finishWheelZoom);
       renderer.domElement.removeEventListener("dblclick", onDoubleClick);
       renderer.domElement.removeEventListener("gesturestart", preventGesture);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown, true);
