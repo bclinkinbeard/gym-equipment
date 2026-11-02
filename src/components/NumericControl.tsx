@@ -60,12 +60,19 @@ function FreeformNumericControl({
   const [dragging, setDragging] = useState(false);
   const last = useRef(value);
   const lastMixed = useRef(mixed);
-  useEffect(() => () => onGestureEnd?.(), [onGestureEnd]);
   const range = useRef({
     min: Math.min(0, value),
     max: Math.max(100, value * 2),
   });
   const gesture = useRef(false);
+  useEffect(() => () => {
+    // Selection changes can unmount idle inputs after the scene starts a drag.
+    // Only finish a gesture this control actually started.
+    if (gesture.current) {
+      gesture.current = false;
+      onGestureEnd?.();
+    }
+  }, [onGestureEnd]);
   const pointer = useRef<{
     id: number;
     x: number;

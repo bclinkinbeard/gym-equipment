@@ -1,4 +1,5 @@
-import type { ManifoldAPI, NumericParams, SolidPart, Vec3 } from '../types.ts';
+import type { ManifoldAPI, NumericParams, SolidPart, Vec2, Vec3 } from '../types.ts';
+import everlastWordmark from '../reference/everlast/wordmark-contours.json';
 import { floorDefinition } from '../floor-part.ts';
 import { S24, S24_SIZE, EQUINOX, EVERLAST_BAG, COMMERCIAL_2450, NT_2450_SPEC } from '../floor-parts/home-equipment.ts';
 import { F, finish, withCardioKit } from './cardio-kit.ts';
@@ -103,14 +104,18 @@ export function buildEverlastBag(api: ManifoldAPI, p: NumericParams): SolidPart[
     const chainBottom = H + 396, chainTop = top - 148;
     const links = Math.max(2, Math.ceil((chainTop - chainBottom) / 25));
     for (let i = 0; i < links; i++) K.add('Adjustable suspension chain', F.steel, K.hoop([0, 0, chainBottom + (chainTop - chainBottom) * i / (links - 1)], i % 2 ? 'x' : 'y', 28, 5, 16, 6));
-    const lettering = K.word('EVERLAST', 42, [0, -D / 2 + 85, H * .73], [1, 0, 0], [0, 0, 1], 86, D * .78);
-    if (lettering) {
-      const shell = K.ring([0, 0, H * .73], 'z', D, D - 3, 100, 64);
-      const raised = K.inter(lettering, shell);
-      // Recess the body under the coloured inlay so the word remains visible on the curved fabric.
-      K.transformGroups(['Bag body'], body => K.cut(body, [raised]));
-      K.add('Red lettering', F.red, raised);
-    }
+    // Official wordmark contours retain the distinctive bowed slab-serif lettering.
+    // Project through the front half of the bag, then trim to its exact surface.
+    const logoScale = D * .84 / everlastWordmark.width;
+    const outline = K.k(new K.C(everlastWordmark.loops as Vec2[][], 'EvenOdd'));
+    const centered = K.k(outline.translate([-everlastWordmark.width / 2, -everlastWordmark.height / 2]));
+    const scaled = K.k(centered.scale([logoScale, logoScale]));
+    const lettering = K.place(K.k(scaled.extrude(D / 2 + 1)), [0, 0, H * .73], [1, 0, 0], [0, 0, 1]);
+    const shell = K.ring([0, 0, H * .73], 'z', D, D - 3, everlastWordmark.height * logoScale + 2, 64);
+    const inlay = K.inter(lettering, shell);
+    // A flush inlay avoids coplanar surfaces and keeps the logo in geometry exports.
+    K.transformGroups(['Bag body'], body => K.cut(body, [inlay]));
+    K.add('Red lettering', F.red, inlay);
   });
   // The bag uses floor coordinates for dragging but retains a real gap below the body.
   for (const part of parts) { const original = part.solid; part.solid = original.translate([0, 0, p.bottomHeight]); original.delete(); }
