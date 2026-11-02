@@ -5,16 +5,12 @@ import { createHomeGym, INVENTORY, PLATE_COUNT, PLATE_TOTAL } from './config.ts'
 import { HomeGymStorage, HOME_GYM_KEY } from './storage.ts';
 import { BuilderStore } from '../state/builder-store.ts';
 import { validateAssembly, resolveAssembly } from '../../rack-generator/assembly.ts';
-import { plateSpec } from '../../rack-generator/plates.ts';
 
 const memory = () => { const data = new Map<string, string>(); return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } }; };
-test('purchased Old School inventory is exactly 14 plates / 355 lb, represented once in scene', () => {
-  const doc = createHomeGym(), load = doc.floorItems!.find(i => i.part === 'rep-colorado-bar')!.plates!;
-  assert.ok('both' in load);
-  const plates = [...load.both, ...load.both];
-  assert.equal(PLATE_COUNT, 14); assert.equal(PLATE_TOTAL, 355); assert.equal(plates.length, 14);
-  assert.equal(plates.reduce((sum, id) => sum + plateSpec(id)!.weight, 0), 355);
-  for (const { pounds, quantity } of INVENTORY.plates) assert.equal(plates.filter(id => id === `rep-old-school:${pounds}`).length, quantity);
+test('purchased Old School inventory is exactly 14 plates / 355 lb, independent of the unloaded starter bar', () => {
+  const doc = createHomeGym();
+  assert.equal(PLATE_COUNT, 14); assert.equal(PLATE_TOTAL, 355);
+  assert.equal(doc.floorItems!.find(i => i.part === 'rep-colorado-bar')!.plates, undefined);
   assert.equal(doc.accessories.flatMap(a => a.plates ?? []).length, 0);
 });
 test('six 80-inch PR-5000 posts, 30-inch clear main bay, 16-inch clear storage bay', () => {
@@ -33,14 +29,21 @@ test('Ares is compatible with the selected six-post bay and rejects a mismatched
   for (const p of Object.values(invalid.uprights)) if (p.y > 500) p.y += 100;
   assert.throws(() => validateAssembly(invalid), /16-inch rear bay/);
 });
-test('bench, QuickDraw pair and bar retain purchased variants; uncertain capacities remain explicit', () => {
+test('purchased variants and capacities agree with order SKUs and manufacturer upgrade rules', () => {
   const items = createHomeGym().floorItems!;
   assert.equal(items.filter(i => i.part === 'rep-quickdraw-dumbbell').length, 2);
   assert.equal(items.some(i => i.part.includes('pepin')), false);
   assert.equal(items.find(i => i.part === 'rep-ab-5200-2')!.params.post, 1);
   assert.equal(items.find(i => i.part === 'rep-ab-5200-2')!.params.pad, 0);
   assert.equal(items.find(i => i.part === 'rep-colorado-bar')!.params.finish, 0);
-  assert.equal(INVENTORY.dumbbells.finalCapacity, null); assert.equal(INVENTORY.ares.stackUpgrade, null);
+  assert.equal(INVENTORY.dumbbells.finalCapacity, 50);
+  assert.equal(INVENTORY.dumbbells.basePounds + INVENTORY.dumbbells.tenPoundAddOns / INVENTORY.dumbbells.quantity * 10, 50);
+  assert.equal(INVENTORY.ares.stackUpgrade, false); assert.equal(INVENTORY.ares.poundsPerStack, 260);
+  const rollers = createHomeGym().accessories.filter(i => i.part === 'rep-leg-roller');
+  assert.equal(rollers.length, 2); assert.ok(rollers.every(i => i.params.series === 0));
+  assert.equal(INVENTORY.accessories.find(i => i.id === 'leg-rollers')!.sku, 'PRA-5712');
+  assert.equal(INVENTORY.accessories.find(i => i.id === 'lifting-straps')!.quantity, 2);
+  assert.equal(INVENTORY.accessories.find(i => i.id === 'rack-socket')!.sku, 'PRS-5000');
 });
 test('local save and JSON session import preserve room, poses, variants, plate loads and history', async () => {
   const storage = memory(), store = new BuilderStore(new HomeGymStorage(storage), true);

@@ -461,7 +461,9 @@ export class BuilderStore {
     const workspace = this.workspaceForStorage().exerciseWorkspace;
     if (!workspace) throw new Error('Exercise setups are unavailable.');
     const id = crypto.randomUUID();
-    const setup = { id, name: name.trim(), note: 'Your equipment settings and temporary positions.', base: structuredClone(workspace.normal.doc), doc: this.getAppliedDoc() };
+    const source = workspace.setups.find(s => s.id === workspace.activeSetupId);
+    const setup = { id, name: name.trim(), note: 'Your equipment settings and temporary positions.', base: structuredClone(workspace.normal.doc), doc: this.getAppliedDoc(),
+      ...(source?.requiredEquipment ? { requiredEquipment: structuredClone(source.requiredEquipment) } : {}) };
     applyExerciseSetup(workspace.normal.doc, setup);
     this.patch({ setupBusy: true }); this.cancelDraftTimers(); this.draftDue = false;
     try {

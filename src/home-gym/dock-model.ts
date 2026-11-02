@@ -34,7 +34,7 @@ export function dockParameters(doc: RackDoc, target: DockTarget): DockParameter[
   if (!item) return [];
   const rack = { ...doc.rack, bore: doc.rack.holeDiameter };
   const options = trolleyStations(rack, false);
-  return [{ key: 'trolley', label: 'Trolley height', value: lockedTrolley({ ...rack, trolley: item.params.trolley }, false), options,
+  return [{ key: 'trolley', label: 'Both trolley pins', value: lockedTrolley({ ...rack, trolley: item.params.trolley }, false), options,
     presets: [options[0], options[Math.floor(options.length / 2)], options.at(-1)!], format: n => `${n.toLocaleString()} mm` }];
 }
 /** Use the editor's normal commit path: validation, model rebuild, undo, and the active workspace's autosave. */
@@ -61,7 +61,7 @@ export function setupCards(state: Pick<BuilderSnapshot, 'doc' | 'exerciseWorkspa
       const summary: string[] = [];
       for (const target of dockTargets(doc)) for (const parameter of dockParameters(doc, target)) {
         const previous = dockParameters(normal, target).find(p => p.key === parameter.key)?.value;
-        if (parameter.value !== previous) summary.push(`${parameter.label === 'Trolley height' ? 'Cables' : parameter.label} ${parameter.format(parameter.value)}`);
+        if (parameter.value !== previous) summary.push(`${target.kind === 'cable' ? 'Cables' : parameter.label} ${parameter.format(parameter.value)}`);
       }
       return { id: setup.id, name: setup.name, summary: summary.slice(0, 3).join(' · '), error: '' };
     } catch (error) { return { id: setup.id, name: setup.name, summary: 'Equipment needs review', error: (error as Error).message }; }

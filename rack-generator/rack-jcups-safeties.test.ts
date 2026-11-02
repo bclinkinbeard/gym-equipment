@@ -123,6 +123,10 @@ test('strap safeties and flip-downs span to the rear post: the far bracket sits 
   const strap = measure(REP_STRAP_SAFETIES), web = strap.get('Reinforced nylon strap');
   near(size(web, 1), inch(3), .5, '3 in strap');
   assert.ok(measure(ROGUE_MONSTER_STRAP_SAFETY_2).names.includes('Grey wear sleeve'));
+  for (const series of [0, 1]) {
+    const liner = measure(REP_FLIP_DOWN_SAFETIES, { series }).get('Plastic top liner');
+    near(size(liner, 1) + 6, inch(3), .01, 'REP 3-inch-wide safety tube under liner');
+  }
   // Without a rear post (viewer) the nominal 30 in depth is drawn; with one removed, the span is simply absent.
   const lonely = { ...doc, removed: ['rear-left'] } as RackDoc;
   assert.equal(rackSpan(lonely, rackPart(REP_STRAP_SAFETIES.id)!, { uprightId: 'front-left', face: 'right', hole: 5 }), undefined);

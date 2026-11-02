@@ -202,6 +202,17 @@ const ready = Module().then((api) => {
   api.setup();
   return api;
 });
+test('Ares 2.0 matches Rev K stack and incremental-plate quantities', async () => {
+  const api = await ready, def = cables.find(d => d.id === 'cable-ares2')!;
+  for (const upgrade of [0, 1]) {
+    const parts = def.build(api, { ...def.defaults, upgrade });
+    try {
+      assert.equal(parts.filter(p => p.name.startsWith('Weight stack plate ')).length, upgrade ? 58 : 48);
+      assert.equal(parts.filter(p => p.name === 'Stack headplate').length, 2);
+      assert.equal(parts.filter(p => p.name === 'Integrated incremental plate').length, 2);
+    } finally { parts.forEach(p => p.solid.delete()); }
+  }
+});
 for (const def of [...cables, ...smith])
   test(`${def.id} Manifold solids are finite, watertight and preserve semantic materials`, async () => {
     const api = await ready;

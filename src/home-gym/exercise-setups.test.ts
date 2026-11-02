@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { BuilderStore } from '../state/builder-store.ts';
 import { HomeGymStorage, HOME_GYM_KEY } from './storage.ts';
 import { createHomeGym } from './config.ts';
+import { createExerciseWorkspace } from './exercise-setups.ts';
+import { trolleyStations } from '../../rack-generator/cable-stations.ts';
 
 const memory = () => { const data = new Map<string, string>(); return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } }; };
 const start = async (storage = memory()) => { const store = new BuilderStore(new HomeGymStorage(storage), true); await store.ready; return { store, storage }; };
@@ -32,7 +34,7 @@ test('examples change equipment and switching back restores exact normal documen
   await store.switchExerciseSetup('example-high-cable');
   assert.equal(bench(store).params.backrestAngle, 0);
   assert.deepEqual(bench(store).position, [250, 1800]);
-  assert.equal(store.getAppliedDoc().systems![0].params.trolley, 1487.4);
+  assert.equal(store.getAppliedDoc().systems![0].params.trolley, 1690.6);
   await store.switchExerciseSetup('example-incline');
   assert.deepEqual(bench(store).position, [600, 2100]);
   await store.switchExerciseSetup(null);
@@ -126,6 +128,34 @@ test('missing equipment blocks a stale setup atomically but normal remains edita
   await assert.rejects(store.switchExerciseSetup('example-incline'), /removed or replaced/);
   assert.deepEqual(store.getAppliedDoc(), doc);
   assert.equal(store.getSnapshot().exerciseWorkspace!.activeSetupId, null);
+});
+
+test('a press requires two distinct dumbbells even though the preset only changes the bench', async () => {
+  const { store } = await start();
+  const doc = store.getAppliedDoc(); doc.floorItems = doc.floorItems!.filter(i => i.id !== 'floor-quickdraw-right'); store.commit(doc);
+  await assert.rejects(store.switchExerciseSetup('example-incline'), /removed or replaced/);
+  assert.deepEqual(store.getAppliedDoc(), doc);
+  assert.ok(!createExerciseWorkspace({ doc }).setups.some(s => s.id === 'example-incline'));
+});
+
+test('copying a press preserves its required equipment through save and reload', async () => {
+  const { store, storage } = await start();
+  await store.switchExerciseSetup('example-incline');
+  await store.saveExerciseSetup('My incline press');
+  const copiedId = store.getSnapshot().exerciseWorkspace!.activeSetupId!;
+  await store.switchExerciseSetup(null);
+  const doc = store.getAppliedDoc(); doc.floorItems = doc.floorItems!.filter(i => i.id !== 'floor-quickdraw-left'); store.commit(doc);
+  await store.flushStorage();
+  const { store: reopened } = await start(storage);
+  await assert.rejects(reopened.switchExerciseSetup(copiedId), /removed or replaced/);
+});
+
+test('high cable uses an available rack station and does not flatten the normal bench', async () => {
+  const doc = createHomeGym(); doc.floorItems![0].params.backrestAngle = 30;
+  const workspace = createExerciseWorkspace({ doc });
+  const high = workspace.setups.find(s => s.id === 'example-high-cable')!.doc;
+  assert.equal(high.floorItems![0].params.backrestAngle, 30);
+  assert.equal(high.systems![0].params.trolley, trolleyStations({ ...doc.rack, bore: doc.rack.holeDiameter }).at(-1));
 });
 
 test('malformed or mismatched backups do not alter the scene or existing stored data', async () => {

@@ -115,9 +115,11 @@ function cable(api: ManifoldAPI, p: NumericParams, id: SystemPartId) {
           ? p.upgrade
             ? 20
             : 15
-          : p.upgrade
-            ? 30
-            : 25;
+          // Ares 2.0 Rev K: 24 ten-pound plates per stack, or 29 with upgrade,
+          // plus the head assembly. Other cable-system models retain their counts.
+          : v2
+            ? p.upgrade ? 29 : 24
+            : p.upgrade ? 30 : 25;
       const plateThickness = ares ? 22 : 24,
         headZ = 165 + count * (plateThickness + 1.5),
         selectorZ = 165 + 4 * (plateThickness + 1.5);
@@ -291,12 +293,12 @@ function cable(api: ManifoldAPI, p: NumericParams, id: SystemPartId) {
           "Incremental weight support",
           g.box([70, 75, 8], [stackX + side * 120, stackY, movingZ]),
         );
-        for (let i = 0; i < 2; i++)
-          g.add(
+        // One 5-lb incremental plate per stack (two total).
+        g.add(
             "Integrated incremental plate",
             g.box(
               [60, 65, 12],
-              [stackX + side * 120, stackY, movingZ + 12 + i * 14],
+              [stackX + side * 120, stackY, movingZ + 12],
             ),
             "source",
           );

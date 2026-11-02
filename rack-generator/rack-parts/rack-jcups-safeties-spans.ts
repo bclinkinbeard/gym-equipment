@@ -117,8 +117,8 @@ export const BOS_SAFETY_STRAPS = defineRackPart({
 
 // ─── REP Flip-Down Safeties ────────────────────────────────────────────────────────────────────────────────────
 /** Published: 11-gauge steel, plastic top liner, clevis quick-release pin, 1 in holes along the sides, 1,000 lb (4000/5000),
- * 24 / 30 / 41 in depths. Tube section, pivot tab and pin stations estimated from REP photos. */
-export const FLIP_DOWN = { tubeW: inch(2), tubeH: inch(3), wall: 3.05, liner: 5, tabH: 70, tabW: 52, tabT: 6.35, centerStations: 1, overhang: 12 } as const;
+ * 3 × 3 in tube; 24 / 30 / 41 in depths. Pivot tab and pin stations estimated from REP photos. */
+export const FLIP_DOWN = { tubeW: inch(3), tubeH: inch(3), wall: 3.05, liner: 5, tabH: 70, tabW: 52, tabT: 6.35, centerStations: 1, overhang: 12 } as const;
 export const REP_FLIP_DOWN_SAFETIES = defineRackPart({
   id: 'rep-flip-down-safeties', name: 'REP Flip-Down Safety', title: 'REP Fitness Flip-Down Safeties', noun: 'flip-down safety', section: 'J-cups & safeties',
   description: '11-gauge box-tube safeties that pivot on a welded pin at one upright and flip down onto the other, locked by a red clevis quick-release pin · plastic top liner · 1 in accessory holes along the sides · 24, 30 or 41 in depths. Independent reconstruction; REP Fitness trademarks belong to REP Fitness.',
@@ -126,19 +126,19 @@ export const REP_FLIP_DOWN_SAFETIES = defineRackPart({
   vendor: {
     vendor: 'REP Fitness', url: 'https://repfitness.com/products/flip-down-safeties',
     credit: 'REP Fitness — Flip-Down Safeties (PRA-4110 / PRA-5112)', trademark: 'REP Fitness is a trademark of REP Fitness.',
-    reconstruction: 'Published 11-gauge steel, plastic top liner, clevis quick-release pin, 1 in side holes and 24 / 30 / 41 in depths; the tube follows the actual post spacing. Tube section, pivot tab and lock-pin station estimated from REP photos; physical fit unverified.',
+    reconstruction: 'Published 3 × 3 in 11-gauge steel tube, plastic top liner, clevis quick-release pin, 1 in side holes and 24 / 30 / 41 in depths; the tube follows the actual post spacing. Pivot tab and lock-pin station estimated from REP photos; physical fit unverified.',
   },
   mount: { pin: p => p.series ? PIN_1IN : PIN_5_8IN, span: 'across', faces: ['left', 'right'], extent: p => ({ below: FLIP_DOWN.centerStations * (p.mountSpacing ?? 50) + FLIP_DOWN.tubeH / 2 + 1, above: 30 }),
     validate: (_r, p) => { const w = faceWidth(p); if (Math.abs(w - inch(3)) > 2.5) throw Error(`Flip-down safeties fit a 3 in upright face, not ${(w / 25.4).toFixed(2)} in.`); } },
   bodies: p => {
     const f = face(p), S = strapSpan(p), w = faceWidth(p) / 2, sx = Math.sign(S) || -1, zc = -FLIP_DOWN.centerStations * (p.mountSpacing ?? 50);
     const a = -sx * (w - FLIP_DOWN.overhang), b = S + sx * (w - FLIP_DOWN.overhang);
-    return [{ min: [Math.min(a, b), f + 1, zc - FLIP_DOWN.tubeH / 2], max: [Math.max(a, b), f + FLIP_DOWN.tubeW, zc + FLIP_DOWN.tubeH / 2 + FLIP_DOWN.liner] }];
+    return [{ min: [Math.min(a, b, -FLIP_DOWN.tabW / 2, S - FLIP_DOWN.tabW / 2), f, zc - FLIP_DOWN.tubeH / 2], max: [Math.max(a, b, FLIP_DOWN.tabW / 2, S + FLIP_DOWN.tabW / 2), f + FLIP_DOWN.tabT + FLIP_DOWN.tubeW, Math.max(30, zc + FLIP_DOWN.tubeH / 2 + FLIP_DOWN.liner)] }];
   },
   pair: { default: true },
   cradles: { kind: 'working', label: 'REP Flip-Down Safeties', slots: p => {
     const f = face(p), S = strapSpan(p), zc = -FLIP_DOWN.centerStations * (p.mountSpacing ?? 50);
-    return [{ point: [S / 2, f + FLIP_DOWN.tubeW / 2, zc + FLIP_DOWN.tubeH / 2 + FLIP_DOWN.liner + 14.25], axis: [0, 1, 0] }];
+    return [{ point: [S / 2, f + FLIP_DOWN.tabT + FLIP_DOWN.tubeW / 2, zc + FLIP_DOWN.tubeH / 2 + FLIP_DOWN.liner + 14.25], axis: [0, 1, 0] }];
   } },
   placement: { height: 715, face: 'inside' },
   autoFit: rack => ({ series: pinFit(rack) }),

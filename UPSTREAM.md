@@ -28,7 +28,7 @@ Differences from the donor:
 
 ## Evidence and conceptual boundaries
 
-The purchase specification is the owner-supplied inventory captured by donor commit `14bf171`, not independently verified receipts or installation measurements. `src/home-gym/config.ts` preserves purchase quantities, model coverage and unresolved Ares capacity, QuickDraw capacity, J-cup/roller variants and installation details. `ASSUMPTIONS.md` distinguishes those facts from visualization settings.
+The initial owner-supplied inventory from donor commit `14bf171` was reconciled on 2026-11-01 against REP order and shipment emails and primary manufacturer specifications. [Purchase evidence](docs/purchase-evidence.md) identifies exact SKUs and capacities; [the model audit](docs/home-gym-model-audit.md) records geometry corrections. `src/home-gym/config.ts` now records two 50-lb QuickDraws, standard 260-lb Ares stacks, the correct PRA-5712 rollers, and the previously omitted straps/socket. `ASSUMPTIONS.md` distinguishes product facts from editable layout settings and reconstructed geometry.
 
 Purchased inventory describes ownership. `RackDoc` and its saved configurations describe the editable normal room layout and equipment settings. A subsequent change adds exercise setups as validated equipment adjustments layered onto that normal room, with separate local persistence and JSON backup. Two editable examples and a compact switcher are included. This is additional work beyond the donor; no workout planner is implemented. Side panels are now hidden until needed, the inventory panel scrolls, and the dimensions overlay is removed.
 

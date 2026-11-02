@@ -40,25 +40,29 @@
     },
     {
       "id": "accessory-10",
-      "part": "rep-leg-roller-2",
+      "part": "rep-leg-roller",
       "target": {
         "uprightId": "front-left",
         "face": "front",
         "hole": 9
       },
       "paired": false,
-      "params": {}
+      "params": {
+        "series": 0
+      }
     },
     {
       "id": "accessory-11",
-      "part": "rep-leg-roller-2",
+      "part": "rep-leg-roller",
       "target": {
         "uprightId": "front-right",
         "face": "front",
         "hole": 9
       },
       "paired": false,
-      "params": {}
+      "params": {
+        "series": 0
+      }
     }
   ],
   "nextId": 12,
@@ -236,17 +240,6 @@
       "rotation": 0,
       "params": {
         "finish": 0
-      },
-      "plates": {
-        "both": [
-          "rep-old-school:45",
-          "rep-old-school:45",
-          "rep-old-school:45",
-          "rep-old-school:25",
-          "rep-old-school:10",
-          "rep-old-school:5",
-          "rep-old-school:2.5"
-        ]
       }
     }
   ],

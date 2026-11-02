@@ -1,7 +1,9 @@
 import type { RackDoc } from '../../rack-generator/types.ts';
+import { trolleyStations } from '../../rack-generator/cable-stations.ts';
 import { applyOps, cleanDocument, diffDocuments, parseSession, type TimelineData } from '../state/history.ts';
 
 export interface LayoutSession { doc: RackDoc; timeline?: TimelineData }
+export interface SetupEquipment { kind: 'floorItems' | 'accessories' | 'systems'; id: string; part: string }
 /** Store validated source documents, not executable patch paths. Differences apply to the latest normal room. */
 export interface ExerciseSetup {
   id: string;
@@ -9,6 +11,7 @@ export interface ExerciseSetup {
   note: string;
   base: RackDoc;
   doc: RackDoc;
+  requiredEquipment?: SetupEquipment[];
 }
 export interface ExerciseWorkspace {
   version: 1;
@@ -33,11 +36,15 @@ function adjustments(base: RackDoc, doc: RackDoc) {
 }
 export function applyExerciseSetup(normal: RackDoc, setup: ExerciseSetup): RackDoc {
   const ops = adjustments(setup.base, setup.doc);
+  const missingEquipment = () => new Error(`“${setup.name}” needs equipment that was removed or replaced in Normal room. Recreate this setup for the current equipment.`);
+  for (const required of setup.requiredEquipment ?? []) {
+    if (!normal[required.kind]?.some(item => item.id === required.id && item.part === required.part)) throw missingEquipment();
+  }
   for (const op of ops) {
     const kind = op.path[0] as keyof typeof fields, owner = op.path[1] as { id: string };
     const original = setup.base[kind]?.find(item => item.id === owner.id);
     const current = normal[kind]?.find(item => item.id === owner.id);
-    if (!original || !current || original.part !== current.part) throw new Error(`“${setup.name}” needs equipment that was removed or replaced in Normal room. Recreate this setup for the current equipment.`);
+    if (!original || !current || original.part !== current.part) throw missingEquipment();
   }
   return applyOps(normal, ops);
 }
@@ -50,17 +57,19 @@ export function updateExerciseWorkspace(workspace: ExerciseWorkspace, session: L
 export function createExerciseWorkspace(normal: LayoutSession): ExerciseWorkspace {
   const setups: ExerciseSetup[] = [];
   const bench = normal.doc.floorItems?.find(item => item.part === 'rep-ab-5200-2');
+  const dumbbells = normal.doc.floorItems?.filter(item => item.part === 'rep-quickdraw-dumbbell').slice(0, 2) ?? [];
   const ares = normal.doc.systems?.find(item => item.part === 'cable-ares2');
-  if (bench) {
+  if (bench && dumbbells.length === 2) {
     const doc = structuredClone(normal.doc), item = doc.floorItems!.find(item => item.id === bench.id)!;
     item.params = { ...item.params, backrestAngle: 45, seatAngle: 8 };
-    setups.push({ id: 'example-incline', name: 'Incline dumbbell press', note: 'Example: 45° backrest, 8° seat. Review the settings and clearances for your exercise.', base: structuredClone(normal.doc), doc: cleanDocument(doc) });
+    setups.push({ id: 'example-incline', name: 'Incline dumbbell press', note: '45° backrest, 8° seat, two QuickDraw dumbbells. Choose the working weight separately.', base: structuredClone(normal.doc), doc: cleanDocument(doc),
+      requiredEquipment: [bench, ...dumbbells].map(item => ({ kind: 'floorItems', id: item.id, part: item.part })) });
   }
   if (ares) {
     const doc = structuredClone(normal.doc);
-    doc.systems!.find(item => item.id === ares.id)!.params.trolley = 1487.4;
-    if (bench) { const item = doc.floorItems!.find(item => item.id === bench.id)!; item.params = { ...item.params, backrestAngle: 0, seatAngle: 0 }; }
-    setups.push({ id: 'example-high-cable', name: 'High cable position', note: 'Example: cable trolley at 1487.4 mm, bench flat. Handle choice and working position are not specified.', base: structuredClone(normal.doc), doc: cleanDocument(doc) });
+    doc.systems!.find(item => item.id === ares.id)!.params.trolley = trolleyStations({ ...doc.rack, bore: doc.rack.holeDiameter }).at(-1)!;
+    setups.push({ id: 'example-high-cable', name: 'High cable position', note: 'Both trolleys at the highest available position. Heights refer to the locking pins. Choose the attachment and working position for the exercise.', base: structuredClone(normal.doc), doc: cleanDocument(doc),
+      requiredEquipment: [{ kind: 'systems', id: ares.id, part: ares.part }] });
   }
   return { version: 1, normal: structuredClone(normal), setups, activeSetupId: null };
 }
@@ -74,7 +83,17 @@ export function parseExerciseWorkspace(input: unknown): ExerciseWorkspace {
   const setups = value.setups.map(s => {
     if (!s || typeof s.id !== 'string' || !s.id || ids.has(s.id) || typeof s.name !== 'string' || !s.name.trim() || typeof s.note !== 'string') throw new Error('Invalid exercise setup.');
     ids.add(s.id);
-    const setup = { id: s.id, name: s.name.trim(), note: s.note, base: cleanDocument(s.base), doc: cleanDocument(s.doc) };
+    const setup: ExerciseSetup = { id: s.id, name: s.name.trim(), note: s.note, base: cleanDocument(s.base), doc: cleanDocument(s.doc) };
+    if (s.requiredEquipment !== undefined) {
+      if (!Array.isArray(s.requiredEquipment)) throw new Error('Invalid setup equipment requirements.');
+      const requiredIds = new Set<string>();
+      setup.requiredEquipment = s.requiredEquipment.map(required => {
+        if (!required || !Object.hasOwn(fields, required.kind) || typeof required.id !== 'string' || !required.id || typeof required.part !== 'string' || !required.part || requiredIds.has(required.id) ||
+          !setup.base[required.kind]?.some(item => item.id === required.id && item.part === required.part)) throw new Error('Invalid setup equipment requirement.');
+        requiredIds.add(required.id);
+        return { kind: required.kind, id: required.id, part: required.part };
+      });
+    }
     adjustments(setup.base, setup.doc);
     return setup;
   });
