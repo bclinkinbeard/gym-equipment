@@ -17,10 +17,10 @@ export function SetupSwitcher({ store }: { store: BuilderStore }) {
   return <div className="setup-switcher" aria-label="Layout switcher">
     <div className="setup-switcher-row">
       <select aria-label="Current layout" value={workspace.activeSetupId ?? ''} disabled={busy} onChange={e => void change(e.target.value || null)}>
-        <option value="">Normal room</option>
+        <option value="">Default</option>
         {workspace.setups.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
-      <button type="button" aria-label="Return to normal room" title="Return to normal room" disabled={busy || !workspace.activeSetupId} onClick={() => void change(null)}>↩</button>
+      <button type="button" aria-label="Return to Default" title="Return to Default" disabled={busy || !workspace.activeSetupId} onClick={() => void change(null)}>↩</button>
       <button type="button" aria-label="Manage setups and inventory" title="Manage setups and inventory" onClick={() => {
         if (isPhoneLayout(layout)) openSheet('parts'); else togglePanel('left');
       }}>⋯</button>

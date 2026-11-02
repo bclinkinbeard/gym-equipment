@@ -1,5 +1,5 @@
 import { applyExerciseSetup, updateExerciseWorkspace, parseExerciseWorkspace, type ExerciseWorkspace, NORMAL_ROOM_REQUIRED } from '../home-gym/exercise-setups.ts';
-import { HomeGymStorage } from '../home-gym/storage.ts';
+import { RepositoryStorage } from '../home-gym/repository-storage.ts';
 import { DocumentHistory, cleanDocument, diffDocuments, applyOps, parseSession, describeChange, sameValue, type TimelineData, type TimelineSnapshot, type HistoryMetadata, type HistoryMark, type HistoryEntry, type SessionDocument } from './history.ts';
 import { systemProposal } from '../../rack-generator/system-proposal.ts';
 import { isSystemPart, SYSTEM_DEFAULTS, type SystemPartId } from '../../rack-generator/system-types.ts';
@@ -201,13 +201,13 @@ export class BuilderStore {
           } else if (saved) this.replaceWorking(saved.doc, saved.timeline);
         }
       })
-      .catch(() => {
+      .catch((error) => {
         this.storageReadable = false;
         this.patch({
-          storageError: "Saved designs could not be opened. Export your design as JSON before clearing browser storage.",
+          storageError: `Saved layout could not be opened: ${error instanceof Error ? error.message : String(error)}`,
           storageReady: true,
           status:
-            "Saved designs could not be opened. Export your design as JSON before clearing browser storage.",
+            `Saved layout could not be opened: ${error instanceof Error ? error.message : String(error)}`,
           error: true,
         });
       });
@@ -275,11 +275,11 @@ export class BuilderStore {
       if (next.exerciseWorkspace) this.patch({ exerciseWorkspace: next.exerciseWorkspace });
       this.patch({ configs: next.configs, storageError: null });
     });
-    this.writes = operation.catch(() => {
+    this.writes = operation.catch((error) => {
       this.patch({
-        storageError: "Browser storage failed. Save your design as JSON.",
+        storageError: `${error instanceof Error ? error.message : "Saving failed."} Save your design as JSON.`,
       });
-      this.status("Browser storage failed. Save your design as JSON.", true);
+      this.status(`${error instanceof Error ? error.message : "Saving failed."} Save your design as JSON.`, true);
     });
     return operation;
   }
@@ -1093,9 +1093,5 @@ export function toggled(list: readonly string[], ids: readonly string[], on?: bo
   return [...set];
 }
 export function getBuilderStore() {
-  let storage: StorageLike | undefined;
-  try {
-    storage = window.localStorage;
-  } catch {}
-  return new BuilderStore(new HomeGymStorage(storage), true);
+  return new BuilderStore(new RepositoryStorage(), true);
 }

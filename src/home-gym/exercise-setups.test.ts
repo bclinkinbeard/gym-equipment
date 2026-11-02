@@ -75,14 +75,14 @@ test('setup mode rejects room and structural edits but permits mounting holes an
   const before = store.getAppliedDoc();
   store.setRoom({ height: 3100 });
   assert.deepEqual(store.getAppliedDoc(), before);
-  assert.match(store.getSnapshot().status, /Return to Normal room/);
+  assert.match(store.getSnapshot().status, /Return to Default/);
   const removed = structuredClone(before); removed.floorItems = [];
   store.commit(removed);
   assert.deepEqual(store.getAppliedDoc(), before);
   const edited = structuredClone(before); edited.accessories[0].target.hole = 17; edited.systems![0].params.trolley = 1487.4;
   store.commit(edited);
   assert.equal(store.getAppliedDoc().accessories[0].target.hole, 17);
-  assert.throws(() => store.importJSON(JSON.stringify(createHomeGym())), /Normal room/);
+  assert.throws(() => store.importJSON(JSON.stringify(createHomeGym())), /Default/);
   await store.switchExerciseSetup(null);
   assert.equal(store.getAppliedDoc().accessories[0].target.hole, 15);
 });
@@ -163,7 +163,7 @@ test('malformed or mismatched backups do not alter the scene or existing stored 
   await store.switchExerciseSetup('example-incline');
   const before = store.exportHomeGymJSON(), stored = storage.getItem(HOME_GYM_KEY);
   const invalid = JSON.parse(before); invalid.workspace.setups[0].doc.room.height += 100;
-  await assert.rejects(store.importHomeGymJSON(JSON.stringify(invalid)), /Normal room/);
+  await assert.rejects(store.importHomeGymJSON(JSON.stringify(invalid)), /Default/);
   const mismatch = JSON.parse(before); mismatch.session.doc.floorItems[0].rotation = 1;
   await assert.rejects(store.importHomeGymJSON(JSON.stringify(mismatch)), /does not match/);
   assert.equal(store.exportHomeGymJSON(), before);

@@ -8,7 +8,7 @@ export function HomeSetupPicker({ store, onManage }: { store: BuilderStore; onMa
   const state = useStoreSelector(store, s => ({ doc: s.doc, exerciseWorkspace: s.exerciseWorkspace, setupBusy: s.setupBusy, placing: !!s.placing }), shallowEqual);
   const [error, setError] = useState('');
   const workspace = state.exerciseWorkspace;
-  const active = workspace?.setups.find(setup => setup.id === workspace.activeSetupId)?.name ?? 'Normal room';
+  const active = workspace?.setups.find(setup => setup.id === workspace.activeSetupId)?.name ?? 'Default';
   return <WorkspacePopover className="home-setup-picker" label="Choose setup" trigger={active}>{close => <>
     <h2>Setups</h2>
     <div className="home-setup-list">{setupCards(state).map(card => <button type="button" key={card.id ?? 'normal'}

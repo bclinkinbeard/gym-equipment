@@ -55,7 +55,7 @@ export function setupCards(state: Pick<BuilderSnapshot, 'doc' | 'exerciseWorkspa
   const workspace = state.exerciseWorkspace;
   if (!workspace) return [];
   const normal = workspace.activeSetupId ? workspace.normal.doc : state.doc;
-  return [{ id: null as string | null, name: 'Normal room', summary: '', error: '' }, ...workspace.setups.map(setup => {
+  return [{ id: null as string | null, name: 'Default', summary: '', error: '' }, ...workspace.setups.map(setup => {
     try {
       const doc = setup.id === workspace.activeSetupId ? state.doc : applyExerciseSetup(normal, setup);
       const summary: string[] = [];

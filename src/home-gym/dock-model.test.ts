@@ -63,5 +63,5 @@ test('setup card summaries reflect actual saved settings and normal inheritance'
   assert.match(setupCards(store.getSnapshot()).find(c => c.id === 'example-incline')!.summary, /Backrest 60°/);
   await store.switchExerciseSetup(null);
   assert.match(setupCards(store.getSnapshot()).find(c => c.id === 'example-incline')!.summary, /Backrest 60°/);
-  assert.equal(setupCards(store.getSnapshot())[0].name, 'Normal room');
+  assert.equal(setupCards(store.getSnapshot())[0].name, 'Default');
 });

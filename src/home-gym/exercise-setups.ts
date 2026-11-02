@@ -24,7 +24,7 @@ const fields = {
   accessories: ['target', 'rotation', 'params', 'plates', 'pairTarget'],
   systems: ['params'],
 } as const;
-export const NORMAL_ROOM_REQUIRED = 'Return to Normal room to change the room, rack structure, inventory of scene items or finishes. Exercise setups adjust existing equipment.';
+export const NORMAL_ROOM_REQUIRED = 'Return to Default to change the room, rack structure, inventory of scene items or finishes. Exercise setups adjust existing equipment.';
 function adjustments(base: RackDoc, doc: RackDoc) {
   const ops = diffDocuments(base, doc);
   for (const op of ops) {
@@ -36,7 +36,7 @@ function adjustments(base: RackDoc, doc: RackDoc) {
 }
 export function applyExerciseSetup(normal: RackDoc, setup: ExerciseSetup): RackDoc {
   const ops = adjustments(setup.base, setup.doc);
-  const missingEquipment = () => new Error(`“${setup.name}” needs equipment that was removed or replaced in Normal room. Recreate this setup for the current equipment.`);
+  const missingEquipment = () => new Error(`“${setup.name}” needs equipment that was removed or replaced in Default. Recreate this setup for the current equipment.`);
   for (const required of setup.requiredEquipment ?? []) {
     if (!normal[required.kind]?.some(item => item.id === required.id && item.part === required.part)) throw missingEquipment();
   }

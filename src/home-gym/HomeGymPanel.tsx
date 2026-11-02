@@ -32,7 +32,7 @@ export function HomeGymPanel({ store }: { store: BuilderStore }) {
         <label>Ceiling (mm)<input name="height" type="number" min="2100" max="6000" step="1" required defaultValue={room.height} /></label>
       </fieldset>
       <button type="submit" disabled={exerciseActive || setupBusy}>Apply room dimensions</button>
-      {exerciseActive && <p className="home-help">Return to Normal room to edit the room.</p>}
+      {exerciseActive && <p className="home-help">Return to Default to edit the room.</p>}
       {message && <p role="status">{message}</p>}
     </form>
     <p className="home-help">Select equipment to inspect. Drag to move; R rotates. On touch, long-press to move. Use Top for planning.</p>
@@ -51,7 +51,7 @@ export function HomeGymPanel({ store }: { store: BuilderStore }) {
     <details><summary>Accessories & model coverage</summary><ul>{INVENTORY.accessories.map(a => <li key={a.name}><b>{a.name}</b><p>{a.note}</p>{'model' in a && <Link to="/parts/$partId" params={{ partId: a.model }}>Inspect existing model ↗</Link>}</li>)}</ul></details>
     <h2>Additional owned equipment</h2>
     <ul aria-label="Additional owned equipment">{INVENTORY.additionalEquipment.map(item => <li key={item.id}><b>{item.name}</b><p>{item.note}</p><small>{item.source}</small><p><button type="button" disabled={exerciseActive || setupBusy} onClick={() => { store.startPlacement(item.model); panelPrefs.set({ ...panelPrefs.get(), left: false, right: false }); }}>Add to layout</button>{' '}<Link to="/parts/$partId" params={{ partId: item.model }}>Preview model ↗</Link></p></li>)}</ul>
-    {exerciseActive && <p className="home-help">Return to Normal room to add equipment.</p>}
+    {exerciseActive && <p className="home-help">Return to Default to add equipment.</p>}
     <h2>Current room layout</h2>
     <div className="home-equipment">
       <button disabled={!doc.uprights['front-left']} onClick={() => inspect('front-left')}><b>Rack layout</b><span>{Object.keys(doc.uprights).length} posts · {doc.profileId}</span><small>Inspect current components and placement</small></button>
@@ -63,6 +63,6 @@ export function HomeGymPanel({ store }: { store: BuilderStore }) {
       </button>)}
     </div>
     <details><summary>Model and layout notes</summary><ul>{ASSUMPTIONS.map(a => <li key={a}>{a}</li>)}</ul></details>
-    <p className="home-credit">Adapted from Wes Bos’s BOS STRENGTH editor. Independent equipment reconstructions; trademarks belong to their owners. Local browser storage; export JSON for a backup.</p>
+    <p className="home-credit">Adapted from Wes Bos’s BOS STRENGTH editor. Independent equipment reconstructions; trademarks belong to their owners. Layouts autosave to data/home-gym.json in the repo; export JSON for an extra backup.</p>
   </section>;
 }

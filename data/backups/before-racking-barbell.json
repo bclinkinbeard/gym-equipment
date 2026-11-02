@@ -1,0 +1,1450 @@
+{
+  "exerciseWorkspace": {
+    "version": 1,
+    "normal": {
+      "doc": {
+        "version": 2,
+        "rack": {
+          "height": 2032,
+          "width": 1140.32,
+          "depth": 762,
+          "tube": 75,
+          "holeDiameter": 25.4,
+          "pitch": 50.8,
+          "firstHole": 65
+        },
+        "uprights": {
+          "front-left": {
+            "x": -607.66,
+            "y": -418.5
+          },
+          "front-right": {
+            "x": 607.66,
+            "y": -418.5
+          },
+          "rear-left": {
+            "x": -607.66,
+            "y": 418.5
+          },
+          "rear-right": {
+            "x": 607.66,
+            "y": 418.5
+          },
+          "upright-1": {
+            "x": -607.66,
+            "y": 899.9
+          },
+          "upright-4": {
+            "x": 607.66,
+            "y": 899.9
+          }
+        },
+        "connections": [
+          {
+            "id": "left-upper-crossmember",
+            "from": "front-left",
+            "to": "rear-left",
+            "level": "upper"
+          },
+          {
+            "id": "left-lower-crossmember",
+            "from": "front-left",
+            "to": "rear-left",
+            "level": "lower"
+          },
+          {
+            "id": "right-upper-crossmember",
+            "from": "front-right",
+            "to": "rear-right",
+            "level": "upper"
+          },
+          {
+            "id": "right-lower-crossmember",
+            "from": "front-right",
+            "to": "rear-right",
+            "level": "lower"
+          },
+          {
+            "id": "rear-crossmember",
+            "from": "rear-left",
+            "to": "rear-right",
+            "level": "upper"
+          },
+          {
+            "id": "connection-2",
+            "from": "rear-left",
+            "to": "upright-1",
+            "level": "upper"
+          },
+          {
+            "id": "connection-3",
+            "from": "rear-left",
+            "to": "upright-1",
+            "level": "lower"
+          },
+          {
+            "id": "connection-5",
+            "from": "rear-right",
+            "to": "upright-4",
+            "level": "upper"
+          },
+          {
+            "id": "connection-6",
+            "from": "rear-right",
+            "to": "upright-4",
+            "level": "lower"
+          }
+        ],
+        "profileId": "rep-pr-5000",
+        "removed": [],
+        "structure": {},
+        "accessories": [
+          {
+            "id": "accessory-8",
+            "part": "rep-flip-down-safeties",
+            "target": {
+              "uprightId": "front-left",
+              "hole": 15,
+              "face": "right"
+            },
+            "paired": true,
+            "params": {
+              "series": 1
+            },
+            "pairTo": "front-right"
+          },
+          {
+            "id": "accessory-9",
+            "part": "rep-pull-up-bar",
+            "target": {
+              "uprightId": "front-left",
+              "hole": 36,
+              "face": "right"
+            },
+            "paired": false,
+            "params": {
+              "series": 1
+            }
+          },
+          {
+            "id": "accessory-10",
+            "part": "rep-leg-roller",
+            "target": {
+              "uprightId": "front-left",
+              "face": "front",
+              "hole": 9
+            },
+            "paired": false,
+            "params": {
+              "series": 0
+            }
+          },
+          {
+            "id": "accessory-11",
+            "part": "rep-leg-roller",
+            "target": {
+              "uprightId": "front-right",
+              "face": "front",
+              "hole": 9
+            },
+            "paired": false,
+            "params": {
+              "series": 0
+            }
+          }
+        ],
+        "nextId": 16,
+        "appearance": {
+          "frameColor": "#353739"
+        },
+        "floorItems": [
+          {
+            "id": "floor-bench",
+            "part": "rep-ab-5200-2",
+            "position": [
+              0,
+              550
+            ],
+            "rotation": 0,
+            "params": {
+              "post": 1,
+              "backrestAngle": 0,
+              "seatAngle": 0,
+              "pad": 0,
+              "rail": 0
+            }
+          },
+          {
+            "id": "floor-quickdraw-left",
+            "part": "rep-quickdraw-dumbbell",
+            "position": [
+              1075,
+              1725
+            ],
+            "rotation": -1.5707963267948966,
+            "params": {
+              "set": 50,
+              "weight": 30,
+              "pose": 0
+            }
+          },
+          {
+            "id": "floor-quickdraw-right",
+            "part": "rep-quickdraw-dumbbell",
+            "position": [
+              1075,
+              1400
+            ],
+            "rotation": 1.5707963267948963,
+            "params": {
+              "set": 50,
+              "weight": 30,
+              "pose": 0
+            }
+          },
+          {
+            "id": "floor-colorado",
+            "part": "rep-colorado-bar",
+            "position": [
+              0,
+              2850
+            ],
+            "rotation": 0,
+            "params": {
+              "finish": 0
+            }
+          },
+          {
+            "id": "floor-12",
+            "part": "everlast-heavy-bag",
+            "position": [
+              225,
+              2675
+            ],
+            "rotation": 0,
+            "params": {
+              "diameter": 355.6,
+              "length": 1099.82,
+              "bottomHeight": 600,
+              "mountHeight": 2700
+            }
+          },
+          {
+            "id": "floor-13",
+            "part": "sun-home-equinox-2",
+            "position": [
+              -3925,
+              1750
+            ],
+            "rotation": 0,
+            "params": {}
+          },
+          {
+            "id": "floor-14",
+            "part": "nordictrack-commercial-2450",
+            "position": [
+              -2250,
+              1450
+            ],
+            "rotation": 0,
+            "params": {
+              "pose": 0
+            }
+          },
+          {
+            "id": "floor-15",
+            "part": "nordictrack-s24",
+            "position": [
+              150,
+              3850
+            ],
+            "rotation": -1.5707963267948968,
+            "params": {}
+          }
+        ],
+        "systems": [
+          {
+            "id": "system-7",
+            "part": "cable-ares2",
+            "params": {
+              "sides": 3,
+              "loading": 1,
+              "upgrade": 0,
+              "shroud": 1,
+              "trolley": 979.4,
+              "handles": 1,
+              "anchored": 0
+            },
+            "bay": [
+              "front-left",
+              "front-right",
+              "rear-left",
+              "rear-right",
+              "upright-1",
+              "upright-4"
+            ]
+          }
+        ],
+        "room": {
+          "back": 2050,
+          "left": 4900,
+          "right": 1700,
+          "front": 4753.2,
+          "height": 2700,
+          "walls": {
+            "finish": "drywall",
+            "color": "#d9d8d1"
+          }
+        }
+      },
+      "timeline": {
+        "version": 1,
+        "base": {
+          "version": 2,
+          "rack": {
+            "height": 2032,
+            "width": 1140.32,
+            "depth": 762,
+            "tube": 75,
+            "holeDiameter": 25.4,
+            "pitch": 50.8,
+            "firstHole": 65
+          },
+          "uprights": {
+            "front-left": {
+              "x": -607.66,
+              "y": -418.5
+            },
+            "front-right": {
+              "x": 607.66,
+              "y": -418.5
+            },
+            "rear-left": {
+              "x": -607.66,
+              "y": 418.5
+            },
+            "rear-right": {
+              "x": 607.66,
+              "y": 418.5
+            },
+            "upright-1": {
+              "x": -607.66,
+              "y": 899.9
+            },
+            "upright-4": {
+              "x": 607.66,
+              "y": 899.9
+            }
+          },
+          "connections": [
+            {
+              "id": "left-upper-crossmember",
+              "from": "front-left",
+              "to": "rear-left",
+              "level": "upper"
+            },
+            {
+              "id": "left-lower-crossmember",
+              "from": "front-left",
+              "to": "rear-left",
+              "level": "lower"
+            },
+            {
+              "id": "right-upper-crossmember",
+              "from": "front-right",
+              "to": "rear-right",
+              "level": "upper"
+            },
+            {
+              "id": "right-lower-crossmember",
+              "from": "front-right",
+              "to": "rear-right",
+              "level": "lower"
+            },
+            {
+              "id": "rear-crossmember",
+              "from": "rear-left",
+              "to": "rear-right",
+              "level": "upper"
+            },
+            {
+              "id": "connection-2",
+              "from": "rear-left",
+              "to": "upright-1",
+              "level": "upper"
+            },
+            {
+              "id": "connection-3",
+              "from": "rear-left",
+              "to": "upright-1",
+              "level": "lower"
+            },
+            {
+              "id": "connection-5",
+              "from": "rear-right",
+              "to": "upright-4",
+              "level": "upper"
+            },
+            {
+              "id": "connection-6",
+              "from": "rear-right",
+              "to": "upright-4",
+              "level": "lower"
+            }
+          ],
+          "profileId": "rep-pr-5000",
+          "removed": [],
+          "structure": {},
+          "accessories": [
+            {
+              "id": "accessory-8",
+              "part": "rep-flip-down-safeties",
+              "target": {
+                "uprightId": "front-left",
+                "hole": 15,
+                "face": "right"
+              },
+              "paired": true,
+              "params": {
+                "series": 1
+              },
+              "pairTo": "front-right"
+            },
+            {
+              "id": "accessory-9",
+              "part": "rep-pull-up-bar",
+              "target": {
+                "uprightId": "front-left",
+                "hole": 36,
+                "face": "right"
+              },
+              "paired": false,
+              "params": {
+                "series": 1
+              }
+            },
+            {
+              "id": "accessory-10",
+              "part": "rep-leg-roller",
+              "target": {
+                "uprightId": "front-left",
+                "face": "front",
+                "hole": 9
+              },
+              "paired": false,
+              "params": {
+                "series": 0
+              }
+            },
+            {
+              "id": "accessory-11",
+              "part": "rep-leg-roller",
+              "target": {
+                "uprightId": "front-right",
+                "face": "front",
+                "hole": 9
+              },
+              "paired": false,
+              "params": {
+                "series": 0
+              }
+            }
+          ],
+          "nextId": 16,
+          "appearance": {
+            "frameColor": "#353739"
+          },
+          "floorItems": [
+            {
+              "id": "floor-bench",
+              "part": "rep-ab-5200-2",
+              "position": [
+                0,
+                550
+              ],
+              "rotation": 0,
+              "params": {
+                "post": 1,
+                "backrestAngle": 0,
+                "seatAngle": 0,
+                "pad": 0,
+                "rail": 0
+              }
+            },
+            {
+              "id": "floor-quickdraw-left",
+              "part": "rep-quickdraw-dumbbell",
+              "position": [
+                1075,
+                1725
+              ],
+              "rotation": 1.5707963267948963,
+              "params": {
+                "set": 50,
+                "weight": 35,
+                "pose": 0
+              }
+            },
+            {
+              "id": "floor-quickdraw-right",
+              "part": "rep-quickdraw-dumbbell",
+              "position": [
+                1075,
+                1400
+              ],
+              "rotation": 1.5707963267948963,
+              "params": {
+                "set": 50,
+                "weight": 35,
+                "pose": 0
+              }
+            },
+            {
+              "id": "floor-colorado",
+              "part": "rep-colorado-bar",
+              "position": [
+                0,
+                2850
+              ],
+              "rotation": 0,
+              "params": {
+                "finish": 0
+              }
+            },
+            {
+              "id": "floor-12",
+              "part": "everlast-heavy-bag",
+              "position": [
+                225,
+                2675
+              ],
+              "rotation": 0,
+              "params": {
+                "diameter": 355.6,
+                "length": 1099.82,
+                "bottomHeight": 600,
+                "mountHeight": 2700
+              }
+            },
+            {
+              "id": "floor-13",
+              "part": "sun-home-equinox-2",
+              "position": [
+                -3925,
+                1750
+              ],
+              "rotation": 0,
+              "params": {}
+            },
+            {
+              "id": "floor-14",
+              "part": "nordictrack-commercial-2450",
+              "position": [
+                -2250,
+                1450
+              ],
+              "rotation": 0,
+              "params": {
+                "pose": 0
+              }
+            },
+            {
+              "id": "floor-15",
+              "part": "nordictrack-s24",
+              "position": [
+                150,
+                3850
+              ],
+              "rotation": -1.5707963267948968,
+              "params": {}
+            }
+          ],
+          "systems": [
+            {
+              "id": "system-7",
+              "part": "cable-ares2",
+              "params": {
+                "sides": 3,
+                "loading": 1,
+                "upgrade": 0,
+                "shroud": 1,
+                "trolley": 979.4,
+                "handles": 1,
+                "anchored": 0
+              },
+              "bay": [
+                "front-left",
+                "front-right",
+                "rear-left",
+                "rear-right",
+                "upright-1",
+                "upright-4"
+              ]
+            }
+          ],
+          "room": {
+            "back": 2050,
+            "left": 4900,
+            "right": 1700,
+            "front": 4753.2,
+            "height": 2700,
+            "walls": {
+              "finish": "drywall",
+              "color": "#d9d8d1"
+            }
+          }
+        },
+        "events": [
+          {
+            "id": 1,
+            "parent": 0,
+            "label": "Edit / move part",
+            "category": "move",
+            "ops": [
+              {
+                "path": [
+                  "floorItems",
+                  {
+                    "id": "floor-quickdraw-left"
+                  },
+                  "rotation"
+                ],
+                "before": 1.5707963267948963,
+                "after": -1.5707963267948966
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "parent": 1,
+            "label": "Edit / move part",
+            "category": "move",
+            "ops": [
+              {
+                "path": [
+                  "floorItems",
+                  {
+                    "id": "floor-quickdraw-left"
+                  },
+                  "position"
+                ],
+                "before": [
+                  1075,
+                  1725
+                ],
+                "after": [
+                  1025,
+                  1850
+                ]
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "parent": 1,
+            "label": "Edit / move part",
+            "category": "move",
+            "ops": [
+              {
+                "path": [
+                  "floorItems",
+                  {
+                    "id": "floor-quickdraw-left"
+                  },
+                  "position"
+                ],
+                "before": [
+                  1025,
+                  1850
+                ],
+                "after": [
+                  1075,
+                  1725
+                ]
+              },
+              {
+                "path": [
+                  "floorItems",
+                  {
+                    "id": "floor-quickdraw-left"
+                  },
+                  "params",
+                  "weight"
+                ],
+                "before": 35,
+                "after": 20
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "parent": 3,
+            "label": "Edit / move part",
+            "category": "move",
+            "ops": [
+              {
+                "path": [
+                  "floorItems",
+                  {
+                    "id": "floor-quickdraw-left"
+                  },
+                  "params",
+                  "weight"
+                ],
+                "before": 20,
+                "after": 30
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "parent": 4,
+            "label": "Edit / move part",
+            "category": "move",
+            "ops": [
+              {
+                "path": [
+                  "floorItems",
+                  {
+                    "id": "floor-quickdraw-right"
+                  },
+                  "params",
+                  "weight"
+                ],
+                "before": 35,
+                "after": 30
+              }
+            ]
+          }
+        ],
+        "applied": 5,
+        "redo": [],
+        "keyframes": []
+      }
+    },
+    "setups": [],
+    "activeSetupId": null
+  },
+  "configs": [],
+  "activeId": null,
+  "draft": {
+    "version": 2,
+    "rack": {
+      "height": 2032,
+      "width": 1140.32,
+      "depth": 762,
+      "tube": 75,
+      "holeDiameter": 25.4,
+      "pitch": 50.8,
+      "firstHole": 65
+    },
+    "uprights": {
+      "front-left": {
+        "x": -607.66,
+        "y": -418.5
+      },
+      "front-right": {
+        "x": 607.66,
+        "y": -418.5
+      },
+      "rear-left": {
+        "x": -607.66,
+        "y": 418.5
+      },
+      "rear-right": {
+        "x": 607.66,
+        "y": 418.5
+      },
+      "upright-1": {
+        "x": -607.66,
+        "y": 899.9
+      },
+      "upright-4": {
+        "x": 607.66,
+        "y": 899.9
+      }
+    },
+    "connections": [
+      {
+        "id": "left-upper-crossmember",
+        "from": "front-left",
+        "to": "rear-left",
+        "level": "upper"
+      },
+      {
+        "id": "left-lower-crossmember",
+        "from": "front-left",
+        "to": "rear-left",
+        "level": "lower"
+      },
+      {
+        "id": "right-upper-crossmember",
+        "from": "front-right",
+        "to": "rear-right",
+        "level": "upper"
+      },
+      {
+        "id": "right-lower-crossmember",
+        "from": "front-right",
+        "to": "rear-right",
+        "level": "lower"
+      },
+      {
+        "id": "rear-crossmember",
+        "from": "rear-left",
+        "to": "rear-right",
+        "level": "upper"
+      },
+      {
+        "id": "connection-2",
+        "from": "rear-left",
+        "to": "upright-1",
+        "level": "upper"
+      },
+      {
+        "id": "connection-3",
+        "from": "rear-left",
+        "to": "upright-1",
+        "level": "lower"
+      },
+      {
+        "id": "connection-5",
+        "from": "rear-right",
+        "to": "upright-4",
+        "level": "upper"
+      },
+      {
+        "id": "connection-6",
+        "from": "rear-right",
+        "to": "upright-4",
+        "level": "lower"
+      }
+    ],
+    "profileId": "rep-pr-5000",
+    "removed": [],
+    "structure": {},
+    "accessories": [
+      {
+        "id": "accessory-8",
+        "part": "rep-flip-down-safeties",
+        "target": {
+          "uprightId": "front-left",
+          "hole": 15,
+          "face": "right"
+        },
+        "paired": true,
+        "params": {
+          "series": 1
+        },
+        "pairTo": "front-right"
+      },
+      {
+        "id": "accessory-9",
+        "part": "rep-pull-up-bar",
+        "target": {
+          "uprightId": "front-left",
+          "hole": 36,
+          "face": "right"
+        },
+        "paired": false,
+        "params": {
+          "series": 1
+        }
+      },
+      {
+        "id": "accessory-10",
+        "part": "rep-leg-roller",
+        "target": {
+          "uprightId": "front-left",
+          "face": "front",
+          "hole": 9
+        },
+        "paired": false,
+        "params": {
+          "series": 0
+        }
+      },
+      {
+        "id": "accessory-11",
+        "part": "rep-leg-roller",
+        "target": {
+          "uprightId": "front-right",
+          "face": "front",
+          "hole": 9
+        },
+        "paired": false,
+        "params": {
+          "series": 0
+        }
+      }
+    ],
+    "nextId": 16,
+    "appearance": {
+      "frameColor": "#353739"
+    },
+    "floorItems": [
+      {
+        "id": "floor-bench",
+        "part": "rep-ab-5200-2",
+        "position": [
+          0,
+          550
+        ],
+        "rotation": 0,
+        "params": {
+          "post": 1,
+          "backrestAngle": 0,
+          "seatAngle": 0,
+          "pad": 0,
+          "rail": 0
+        }
+      },
+      {
+        "id": "floor-quickdraw-left",
+        "part": "rep-quickdraw-dumbbell",
+        "position": [
+          1075,
+          1725
+        ],
+        "rotation": -1.5707963267948966,
+        "params": {
+          "set": 50,
+          "weight": 30,
+          "pose": 0
+        }
+      },
+      {
+        "id": "floor-quickdraw-right",
+        "part": "rep-quickdraw-dumbbell",
+        "position": [
+          1075,
+          1400
+        ],
+        "rotation": 1.5707963267948963,
+        "params": {
+          "set": 50,
+          "weight": 30,
+          "pose": 0
+        }
+      },
+      {
+        "id": "floor-colorado",
+        "part": "rep-colorado-bar",
+        "position": [
+          0,
+          2850
+        ],
+        "rotation": 0,
+        "params": {
+          "finish": 0
+        }
+      },
+      {
+        "id": "floor-12",
+        "part": "everlast-heavy-bag",
+        "position": [
+          225,
+          2675
+        ],
+        "rotation": 0,
+        "params": {
+          "diameter": 355.6,
+          "length": 1099.82,
+          "bottomHeight": 600,
+          "mountHeight": 2700
+        }
+      },
+      {
+        "id": "floor-13",
+        "part": "sun-home-equinox-2",
+        "position": [
+          -3925,
+          1750
+        ],
+        "rotation": 0,
+        "params": {}
+      },
+      {
+        "id": "floor-14",
+        "part": "nordictrack-commercial-2450",
+        "position": [
+          -2250,
+          1450
+        ],
+        "rotation": 0,
+        "params": {
+          "pose": 0
+        }
+      },
+      {
+        "id": "floor-15",
+        "part": "nordictrack-s24",
+        "position": [
+          150,
+          3850
+        ],
+        "rotation": -1.5707963267948968,
+        "params": {}
+      }
+    ],
+    "systems": [
+      {
+        "id": "system-7",
+        "part": "cable-ares2",
+        "params": {
+          "sides": 3,
+          "loading": 1,
+          "upgrade": 0,
+          "shroud": 1,
+          "trolley": 979.4,
+          "handles": 1,
+          "anchored": 0
+        },
+        "bay": [
+          "front-left",
+          "front-right",
+          "rear-left",
+          "rear-right",
+          "upright-1",
+          "upright-4"
+        ]
+      }
+    ],
+    "room": {
+      "back": 2050,
+      "left": 4900,
+      "right": 1700,
+      "front": 4753.2,
+      "height": 2700,
+      "walls": {
+        "finish": "drywall",
+        "color": "#d9d8d1"
+      }
+    }
+  },
+  "draftTimeline": {
+    "version": 1,
+    "base": {
+      "version": 2,
+      "rack": {
+        "height": 2032,
+        "width": 1140.32,
+        "depth": 762,
+        "tube": 75,
+        "holeDiameter": 25.4,
+        "pitch": 50.8,
+        "firstHole": 65
+      },
+      "uprights": {
+        "front-left": {
+          "x": -607.66,
+          "y": -418.5
+        },
+        "front-right": {
+          "x": 607.66,
+          "y": -418.5
+        },
+        "rear-left": {
+          "x": -607.66,
+          "y": 418.5
+        },
+        "rear-right": {
+          "x": 607.66,
+          "y": 418.5
+        },
+        "upright-1": {
+          "x": -607.66,
+          "y": 899.9
+        },
+        "upright-4": {
+          "x": 607.66,
+          "y": 899.9
+        }
+      },
+      "connections": [
+        {
+          "id": "left-upper-crossmember",
+          "from": "front-left",
+          "to": "rear-left",
+          "level": "upper"
+        },
+        {
+          "id": "left-lower-crossmember",
+          "from": "front-left",
+          "to": "rear-left",
+          "level": "lower"
+        },
+        {
+          "id": "right-upper-crossmember",
+          "from": "front-right",
+          "to": "rear-right",
+          "level": "upper"
+        },
+        {
+          "id": "right-lower-crossmember",
+          "from": "front-right",
+          "to": "rear-right",
+          "level": "lower"
+        },
+        {
+          "id": "rear-crossmember",
+          "from": "rear-left",
+          "to": "rear-right",
+          "level": "upper"
+        },
+        {
+          "id": "connection-2",
+          "from": "rear-left",
+          "to": "upright-1",
+          "level": "upper"
+        },
+        {
+          "id": "connection-3",
+          "from": "rear-left",
+          "to": "upright-1",
+          "level": "lower"
+        },
+        {
+          "id": "connection-5",
+          "from": "rear-right",
+          "to": "upright-4",
+          "level": "upper"
+        },
+        {
+          "id": "connection-6",
+          "from": "rear-right",
+          "to": "upright-4",
+          "level": "lower"
+        }
+      ],
+      "profileId": "rep-pr-5000",
+      "removed": [],
+      "structure": {},
+      "accessories": [
+        {
+          "id": "accessory-8",
+          "part": "rep-flip-down-safeties",
+          "target": {
+            "uprightId": "front-left",
+            "hole": 15,
+            "face": "right"
+          },
+          "paired": true,
+          "params": {
+            "series": 1
+          },
+          "pairTo": "front-right"
+        },
+        {
+          "id": "accessory-9",
+          "part": "rep-pull-up-bar",
+          "target": {
+            "uprightId": "front-left",
+            "hole": 36,
+            "face": "right"
+          },
+          "paired": false,
+          "params": {
+            "series": 1
+          }
+        },
+        {
+          "id": "accessory-10",
+          "part": "rep-leg-roller",
+          "target": {
+            "uprightId": "front-left",
+            "face": "front",
+            "hole": 9
+          },
+          "paired": false,
+          "params": {
+            "series": 0
+          }
+        },
+        {
+          "id": "accessory-11",
+          "part": "rep-leg-roller",
+          "target": {
+            "uprightId": "front-right",
+            "face": "front",
+            "hole": 9
+          },
+          "paired": false,
+          "params": {
+            "series": 0
+          }
+        }
+      ],
+      "nextId": 16,
+      "appearance": {
+        "frameColor": "#353739"
+      },
+      "floorItems": [
+        {
+          "id": "floor-bench",
+          "part": "rep-ab-5200-2",
+          "position": [
+            0,
+            550
+          ],
+          "rotation": 0,
+          "params": {
+            "post": 1,
+            "backrestAngle": 0,
+            "seatAngle": 0,
+            "pad": 0,
+            "rail": 0
+          }
+        },
+        {
+          "id": "floor-quickdraw-left",
+          "part": "rep-quickdraw-dumbbell",
+          "position": [
+            1075,
+            1725
+          ],
+          "rotation": 1.5707963267948963,
+          "params": {
+            "set": 50,
+            "weight": 35,
+            "pose": 0
+          }
+        },
+        {
+          "id": "floor-quickdraw-right",
+          "part": "rep-quickdraw-dumbbell",
+          "position": [
+            1075,
+            1400
+          ],
+          "rotation": 1.5707963267948963,
+          "params": {
+            "set": 50,
+            "weight": 35,
+            "pose": 0
+          }
+        },
+        {
+          "id": "floor-colorado",
+          "part": "rep-colorado-bar",
+          "position": [
+            0,
+            2850
+          ],
+          "rotation": 0,
+          "params": {
+            "finish": 0
+          }
+        },
+        {
+          "id": "floor-12",
+          "part": "everlast-heavy-bag",
+          "position": [
+            225,
+            2675
+          ],
+          "rotation": 0,
+          "params": {
+            "diameter": 355.6,
+            "length": 1099.82,
+            "bottomHeight": 600,
+            "mountHeight": 2700
+          }
+        },
+        {
+          "id": "floor-13",
+          "part": "sun-home-equinox-2",
+          "position": [
+            -3925,
+            1750
+          ],
+          "rotation": 0,
+          "params": {}
+        },
+        {
+          "id": "floor-14",
+          "part": "nordictrack-commercial-2450",
+          "position": [
+            -2250,
+            1450
+          ],
+          "rotation": 0,
+          "params": {
+            "pose": 0
+          }
+        },
+        {
+          "id": "floor-15",
+          "part": "nordictrack-s24",
+          "position": [
+            150,
+            3850
+          ],
+          "rotation": -1.5707963267948968,
+          "params": {}
+        }
+      ],
+      "systems": [
+        {
+          "id": "system-7",
+          "part": "cable-ares2",
+          "params": {
+            "sides": 3,
+            "loading": 1,
+            "upgrade": 0,
+            "shroud": 1,
+            "trolley": 979.4,
+            "handles": 1,
+            "anchored": 0
+          },
+          "bay": [
+            "front-left",
+            "front-right",
+            "rear-left",
+            "rear-right",
+            "upright-1",
+            "upright-4"
+          ]
+        }
+      ],
+      "room": {
+        "back": 2050,
+        "left": 4900,
+        "right": 1700,
+        "front": 4753.2,
+        "height": 2700,
+        "walls": {
+          "finish": "drywall",
+          "color": "#d9d8d1"
+        }
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "parent": 0,
+        "label": "Edit / move part",
+        "category": "move",
+        "ops": [
+          {
+            "path": [
+              "floorItems",
+              {
+                "id": "floor-quickdraw-left"
+              },
+              "rotation"
+            ],
+            "before": 1.5707963267948963,
+            "after": -1.5707963267948966
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "parent": 1,
+        "label": "Edit / move part",
+        "category": "move",
+        "ops": [
+          {
+            "path": [
+              "floorItems",
+              {
+                "id": "floor-quickdraw-left"
+              },
+              "position"
+            ],
+            "before": [
+              1075,
+              1725
+            ],
+            "after": [
+              1025,
+              1850
+            ]
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "parent": 1,
+        "label": "Edit / move part",
+        "category": "move",
+        "ops": [
+          {
+            "path": [
+              "floorItems",
+              {
+                "id": "floor-quickdraw-left"
+              },
+              "position"
+            ],
+            "before": [
+              1025,
+              1850
+            ],
+            "after": [
+              1075,
+              1725
+            ]
+          },
+          {
+            "path": [
+              "floorItems",
+              {
+                "id": "floor-quickdraw-left"
+              },
+              "params",
+              "weight"
+            ],
+            "before": 35,
+            "after": 20
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "parent": 3,
+        "label": "Edit / move part",
+        "category": "move",
+        "ops": [
+          {
+            "path": [
+              "floorItems",
+              {
+                "id": "floor-quickdraw-left"
+              },
+              "params",
+              "weight"
+            ],
+            "before": 20,
+            "after": 30
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "parent": 4,
+        "label": "Edit / move part",
+        "category": "move",
+        "ops": [
+          {
+            "path": [
+              "floorItems",
+              {
+                "id": "floor-quickdraw-right"
+              },
+              "params",
+              "weight"
+            ],
+            "before": 35,
+            "after": 30
+          }
+        ]
+      }
+    ],
+    "applied": 5,
+    "redo": [],
+    "keyframes": []
+  },
+  "version": 2
+}

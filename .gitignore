@@ -15,3 +15,5 @@ dist/
 # Local verification artifacts
 .playwright-cli/
 output/playwright/
+.playwright-mcp/
+data/home-gym.json.tmp
