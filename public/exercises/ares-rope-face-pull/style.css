@@ -1,0 +1,111 @@
+:root {
+	color-scheme: light dark;
+	--background: light-dark(#fbfbfa, #191b1e);
+	--foreground: light-dark(#20252a, #f1f3f6);
+	--secondary: light-dark(#50565e, #b7bec9);
+	--accent: light-dark(#165fc0, #76b8ff);
+	--rack-metal: color-mix(in srgb, var(--foreground) 47%, var(--background));
+	--rack-face: color-mix(in srgb, var(--foreground) 13%, var(--background));
+	--rack-edge: color-mix(in srgb, var(--foreground) 25%, var(--background));
+	--floor-rule: color-mix(in srgb, var(--foreground) 16%, var(--background));
+	--figure-shade: color-mix(in srgb, var(--foreground) 80%, var(--background));
+	--figure-light: color-mix(in srgb, var(--background) 72%, var(--foreground));
+	--far-limb: color-mix(in srgb, var(--background) 42%, var(--foreground));
+	--rope-color: var(--accent);
+	color: var(--foreground);
+	background: var(--background);
+	font: 1rem / 1.5 system-ui, sans-serif;
+}
+
+body {
+	margin: 0;
+	padding: clamp(1rem, 5vw, 3rem);
+}
+
+main {
+	max-width: 48rem;
+	margin-inline: auto;
+}
+
+h1 {
+	margin: 0;
+	font-size: clamp(1.5rem, 4vw, 2.125rem);
+	line-height: 1.15;
+}
+
+p {
+	margin: .5rem 0 1.5rem;
+	color: var(--secondary);
+}
+
+.views {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	gap: .625rem;
+}
+
+figure { margin: 0; }
+figure + figure { border-inline-start: 1px solid var(--floor-rule); }
+
+figcaption {
+	color: var(--secondary);
+	text-align: center;
+	font-size: .875rem;
+}
+
+canvas {
+	display: block;
+	width: 100%;
+	height: clamp(164px, 47vw, 330px);
+}
+
+.controls {
+	display: flex;
+	align-items: center;
+	gap: .875rem;
+	margin-top: 1rem;
+}
+
+button {
+	min-width: 6.5rem;
+	min-height: 2.75rem;
+	padding: .4rem .7rem;
+	border: 1px solid transparent;
+	border-radius: .5rem;
+	color: var(--background);
+	background: var(--foreground);
+	font: inherit;
+	font-size: .875rem;
+}
+
+.timeline {
+	flex: 1;
+	display: grid;
+	grid-template-columns: 1fr auto;
+	column-gap: .5rem;
+	min-width: 0;
+	font-size: .875rem;
+}
+
+input[type="range"] {
+	grid-column: 1 / -1;
+	width: 100%;
+	min-height: 1.75rem;
+	margin: 0;
+	accent-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+	input[type="range"] { min-height: 2.75rem; }
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

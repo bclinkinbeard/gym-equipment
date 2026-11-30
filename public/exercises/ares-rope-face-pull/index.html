@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="color-scheme" content="light dark">
+		<title>Ares 2.0 rope face pull</title>
+		<link rel="stylesheet" href="./style.css">
+		<script src="./animation.js" defer></script>
+	</head>
+	<body>
+		<main id="ares-face-pull">
+			<h1>Ares 2.0 rope face pull</h1>
+			<p>One front trolley with the outlet at about eye height. Schematic view.</p>
+			<div class="views">
+				<figure>
+					<figcaption>Cable-side view</figcaption>
+					<canvas data-view="oblique" role="img" aria-label="A standing athlete pulling a rope from one Ares front trolley at about eye height."></canvas>
+				</figure>
+				<figure>
+					<figcaption>Front view</figcaption>
+					<canvas data-view="front" role="img" aria-label="Front view showing the elbows move out as the hands separate toward either side of the face."></canvas>
+				</figure>
+			</div>
+			<div class="controls">
+				<button type="button" data-play>Play rep</button>
+				<div class="timeline">
+					<label for="rep-position">Position</label>
+					<span data-phase>Start</span>
+					<input id="rep-position" type="range" min="0" max="100" value="0" aria-valuetext="Start">
+				</div>
+			</div>
+			<span class="sr-only" role="status" data-status></span>
+			<noscript>The animation needs JavaScript to run.</noscript>
+		</main>
+	</body>
+</html>
