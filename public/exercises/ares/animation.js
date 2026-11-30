@@ -36,10 +36,10 @@ import { add, sub, scale, unit, exercises } from './poses.js';
 	function draw(view, pose) {
 		const { ctx, width, height } = view;
 		if (!ctx || !width || !height) return;
-		const { arms, split, grips } = pose;
+		const { arms, split, grips, bar, adapter, bodyOffset = 0 } = pose;
 		const { outlets, stance } = exercise;
 		const front = view.canvas.dataset.view === 'front';
-		const projectionWidth = grips ? (front ? 1.92 : 2.34) : (front ? 1.36 : 1.98);
+		const projectionWidth = grips ? (front ? 1.92 : 2.34) : (front ? (bar ? 1.58 : 1.36) : 1.98);
 		const s = Math.min((height - 16) / 1.98, width / projectionWidth);
 		const originX = width * (front ? .5 : grips ? .43 : .68);
 		const originY = height - 12;
@@ -124,6 +124,7 @@ import { add, sub, scale, unit, exercises } from './poses.js';
 				shape([[x - .063, postHeight, near], [x + .063, postHeight, near], [x + .063, postHeight, rear], [x - .063, postHeight, rear]], c.rack, c.metal);
 			}
 			for (let row = 1; row <= 25; row++) oval([x, row * .073, near], .012, .012, c.metal);
+			if (bar) return;
 			const trolleyZ = near - depthDirection * .014;
 			shape([[x - .088, y - .085, trolleyZ], [x + .088, y - .085, trolleyZ],
 				[x + .088, y + .085, trolleyZ], [x - .088, y + .085, trolleyZ]], c.edge, c.metal);
@@ -131,19 +132,44 @@ import { add, sub, scale, unit, exercises } from './poses.js';
 			oval(outlet, .026, .026, c.rack);
 		}
 		const cableWidth = Math.max(1.15, s * .011);
-		if (!front || grips) outlets.forEach(drawRack);
+		if (bar) {
+			for (const side of [-1, 1]) {
+				const x = side * .59;
+				drawRack([x, 1.96, .68]);
+				segment([x, 1.955, .76], [x, 1.955, .24], .033, .033, c.edge);
+			}
+			segment([-.59, 1.955, .24], [.59, 1.955, .24], .035, .035, c.metal);
+			outlets.forEach(outlet => oval(outlet, .023, .023, c.ink));
+			if (!front) {
+				for (const depth of [-.31, .40]) {
+					segment([-.16, .024, depth], [.16, .024, depth], .017, .017, c.metal);
+					segment([0, .035, depth], [0, .445, depth], .019, .019, c.metal);
+				}
+				shape([[-.16, .434, -.43], [.16, .434, -.43], [.16, .434, .51], [-.16, .434, .51]], c.rack, c.metal);
+			}
+			segment([-.16, .437, .51], [.16, .437, .51], .023, .023, c.metal);
+		} else if (!front || grips) {
+			outlets.forEach(drawRack);
+		}
 		if (grips) outlets.forEach((outlet, index) => line([outlet, grips[index]], c.ink, cableWidth));
 
 		for (const side of [-1, 1]) {
 			const far = !front && side === -1;
 			const pants = far ? c.far : c.shoe;
-			const shift = stance[side === 1 ? 1 : 0];
-			const hip = [side * .109, .903, -.035];
-			const knee = [side * .145, .475, shift + .071];
+			const shift = stance?.[side === 1 ? 1 : 0] ?? .39;
+			const hip = [side * .109, .903 + bodyOffset, -.035];
+			const knee = [side * .145, bar ? .49 : .475, shift + .071];
 			const ankle = [side * .156, .079, shift];
 			segment(hip, knee, .084, .053, pants);
 			segment(knee, ankle, .054, .033, pants);
 			segment([side * .157, .043, shift - .043], [side * .173, .038, shift + .132], .033, .032, c.ink);
+		}
+		if (bar) {
+			for (const side of [-1, 1]) {
+				segment([side * .59, .623, .76], [side * .42, .623, .31], .021, .021, c.metal);
+				segment([side * .42, .623, .31], [side * .087, .623, .31], .048, .048, c.rack);
+				oval([side * .087, .623, .31], .019, .032, c.metal);
+			}
 		}
 
 		function arm({ shoulder, elbow, hand }, far) {
@@ -155,6 +181,8 @@ import { add, sub, scale, unit, exercises } from './poses.js';
 		}
 		if (!front) arm(arms[0], true);
 
+		ctx.save();
+		ctx.translate(0, -bodyOffset * s);
 		shape([[-.216, 1.423, -.032], [-.111, 1.47, -.022], [.111, 1.47, -.022], [.216, 1.423, -.032],
 			[.182, 1.257, -.018], [.141, 1.083, -.036], [.164, .899, -.037],
 			[-.164, .899, -.037], [-.141, 1.083, -.036], [-.182, 1.257, -.018]], c.ink);
@@ -168,20 +196,29 @@ import { add, sub, scale, unit, exercises } from './poses.js';
 				line([[side * .022, 1.617, .09], [side * .041, 1.617, .086]], c.ink, 1);
 			}
 			line([[-.019, 1.56, .098], [.019, 1.56, .098]], c.metal, .85);
-			arm(arms[0], false);
 		} else {
 			oval([-.015, 1.60, .037], .016, .023, c.far);
 			shape([[0, 1.62, .112], [0, 1.593, .136], [0, 1.584, .106]], c.skin);
 			line([[.006, 1.618, .095], [.006, 1.617, .11]], c.ink, 1);
 		}
+		ctx.restore();
+		if (front) arm(arms[0], false);
 		arm(arms[1], false);
 
 		if (split && !front) line([outlets[0], split], c.ink, cableWidth);
+		if (bar) {
+			const [left, center, right] = adapter;
+			line([outlets[0], left], c.ink, cableWidth);
+			line([outlets[1], right], c.ink, cableWidth);
+			line([left, center, right], c.metal, Math.max(2, s * .023));
+			line([center, [0, bar[2][1], bar[2][2]]], c.ink, cableWidth);
+			line(bar, c.rope, Math.max(2.5, s * .027));
+		}
 		for (const [index, { hand }] of arms.entries()) {
 			if (split) {
 				line([split, hand], c.bg, Math.max(3.6, s * .042));
 				line([split, hand], c.rope, Math.max(2.5, s * .027));
-			} else {
+			} else if (grips) {
 				const upperGrip = add(hand, [0, .035, 0]);
 				const lowerGrip = add(hand, [0, -.035, 0]);
 				line([upperGrip, grips[index], lowerGrip, upperGrip], c.rope, Math.max(1.6, s * .018));

@@ -8,21 +8,26 @@ const sides = [-1, 1];
 const upperArm = .322;
 const forearm = .348;
 const ropeBranch = .352;
+const seatedOffset = -.38;
 
 const shoulderAt = side => [side * .203, 1.385, -.025];
+
+// Place the elbow between the two fixed-length arm segments.
+function elbowBetween(shoulder, hand, hint) {
+	const reach = sub(hand, shoulder);
+	const axis = unit(reach);
+	const span = Math.hypot(...reach);
+	const along = (upperArm ** 2 - forearm ** 2 + span ** 2) / (2 * span);
+	const outward = unit(sub(hint, scale(axis, dot(hint, axis))));
+	return add(add(shoulder, scale(axis, along)), scale(outward, Math.sqrt(upperArm ** 2 - along ** 2)));
+}
 
 function facePull(pull, [outlet]) {
 	const arms = sides.map(side => {
 		const shoulder = shoulderAt(side);
 		const hand = [side * lerp(.105, .327, pull), lerp(1.48, 1.55, pull), lerp(.615, .105, pull)];
-		const reach = sub(hand, shoulder);
-		const axis = unit(reach);
-		const span = Math.hypot(...reach);
-		// Place the elbow between the two fixed-length arm segments.
-		const along = (upperArm ** 2 - forearm ** 2 + span ** 2) / (2 * span);
 		const hint = [side, lerp(-.8, .04, pull), -.17];
-		const outward = unit(sub(hint, scale(axis, dot(hint, axis))));
-		const elbow = add(add(shoulder, scale(axis, along)), scale(outward, Math.sqrt(upperArm ** 2 - along ** 2)));
+		const elbow = elbowBetween(shoulder, hand, hint);
 		return { shoulder, elbow, hand };
 	});
 	const [x, y, z] = arms[1].hand;
@@ -61,6 +66,23 @@ function chestFly(close, outlets) {
 	return { arms, grips };
 }
 
+function latPulldown(pull) {
+	const height = lerp(1.55, 1.015, pull);
+	const depth = lerp(.15, .19, pull);
+	const arms = sides.map(side => {
+		const shoulder = add(shoulderAt(side), [0, seatedOffset, 0]);
+		const hand = [side * .50, height, depth];
+		const elbow = elbowBetween(shoulder, hand, [side * .65, -1, -.28]);
+		return { shoulder, elbow, hand };
+	});
+	const bar = [
+		[-.56, height - .028, depth], arms[0].hand, [-.36, height + .063, depth],
+		[.36, height + .063, depth], arms[1].hand, [.56, height - .028, depth],
+	];
+	const adapter = [[-.06, height + .16, depth], [0, height + .118, depth], [.06, height + .16, depth]];
+	return { arms, bar, adapter, bodyOffset: seatedOffset };
+}
+
 export const exercises = {
 	'face-pull': {
 		setup: 'One front trolley with the outlet at about eye height.',
@@ -88,5 +110,13 @@ export const exercises = {
 		action: 'Close',
 		finish: 'Hands together',
 		pose: chestFly,
+	},
+	'lat-pulldown': {
+		setup: 'Dedicated overhead pulldown outlets, dual adapter, wide lat bar, bench, and two thigh rollers.',
+		description: 'With thighs restrained and feet on the floor, the athlete drives the elbows down and lowers the wide overhand bar toward the upper chest.',
+		outlets: [[-.085, 1.96, .24], [.085, 1.96, .24]],
+		action: 'Pull down',
+		finish: 'Bar at chest',
+		pose: latPulldown,
 	},
 };
