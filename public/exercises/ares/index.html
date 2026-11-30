@@ -4,22 +4,30 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="color-scheme" content="light dark">
-		<title>Ares 2.0 rope face pull</title>
+		<title>Ares 2.0 exercise demos</title>
 		<link rel="stylesheet" href="./style.css">
-		<script src="./animation.js" defer></script>
+		<script src="./animation.js" type="module"></script>
 	</head>
 	<body>
-		<main id="ares-face-pull">
-			<h1>Ares 2.0 rope face pull</h1>
-			<p>One front trolley with the outlet at about eye height. Schematic view.</p>
+		<main>
+			<h1>Ares 2.0 exercise demos</h1>
+			<div class="exercise-choice">
+				<label for="exercise">Exercise</label>
+				<select id="exercise">
+					<option value="face-pull">Rope face pull</option>
+					<option value="pushdown">Rope triceps pushdown</option>
+					<option value="chest-fly">Standing cable chest fly</option>
+				</select>
+			</div>
+			<p data-setup>One front trolley with the outlet at about eye height.</p>
 			<div class="views">
 				<figure>
 					<figcaption>Cable-side view</figcaption>
-					<canvas data-view="oblique" role="img" aria-label="A standing athlete pulling a rope from one Ares front trolley at about eye height."></canvas>
+					<canvas data-view="oblique" role="img" aria-label="Cable-side view of the exercise."></canvas>
 				</figure>
 				<figure>
 					<figcaption>Front view</figcaption>
-					<canvas data-view="front" role="img" aria-label="Front view showing the elbows move out as the hands separate toward either side of the face."></canvas>
+					<canvas data-view="front" role="img" aria-label="Front view of the exercise."></canvas>
 				</figure>
 			</div>
 			<div class="controls">

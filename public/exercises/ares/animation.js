@@ -1,7 +1,11 @@
+import { add, sub, scale, unit, exercises } from './poses.js';
+
 (() => {
-	const root = document.getElementById('ares-face-pull');
+	const root = document.querySelector('main');
 	const play = root.querySelector('[data-play]');
-	const slider = root.querySelector('input');
+	const slider = root.querySelector('#rep-position');
+	const choice = root.querySelector('#exercise');
+	const setup = root.querySelector('[data-setup]');
 	const phaseLabel = root.querySelector('[data-phase]');
 	const status = root.querySelector('[data-status]');
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,35 +14,8 @@
 	let playing = false;
 	let frame;
 	let palette;
-
-	const add = (a, b) => a.map((value, i) => value + b[i]);
-	const sub = (a, b) => a.map((value, i) => value - b[i]);
-	const scale = (a, n) => a.map(value => value * n);
-	const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
-	const unit = a => scale(a, 1 / Math.hypot(...a));
-	const lerp = (a, b, p) => a + (b - a) * p;
-	const outlet = [0, 1.57, 1.35];
+	let exercise = exercises[choice.value];
 	const repDurationMs = 4200;
-
-	function pose(pull) {
-		const arms = [-1, 1].map(side => {
-			const shoulder = [side * .203, 1.385, -.025];
-			const hand = [side * lerp(.105, .327, pull), lerp(1.48, 1.55, pull), lerp(.615, .105, pull)];
-			const axis = unit(sub(hand, shoulder));
-			const span = Math.hypot(...sub(hand, shoulder));
-			const upper = .322;
-			const lower = .348;
-			const along = (upper ** 2 - lower ** 2 + span ** 2) / (2 * span);
-			const hint = [side, lerp(-.8, .04, pull), -.17];
-			const outward = unit(sub(hint, scale(axis, dot(hint, axis))));
-			const elbow = add(add(shoulder, scale(axis, along)), scale(outward, Math.sqrt(upper ** 2 - along ** 2)));
-			return { shoulder, elbow, hand };
-		});
-		const [x, y, z] = arms[1].hand;
-		const splitY = 1.565;
-		const split = [0, splitY, z + Math.sqrt(.352 ** 2 - x ** 2 - (splitY - y) ** 2)];
-		return { arms, split };
-	}
 
 	function readPalette() {
 		const vars = {
@@ -56,12 +33,15 @@
 		sample.remove();
 	}
 
-	function draw(view, movement) {
+	function draw(view, pose) {
 		const { ctx, width, height } = view;
 		if (!ctx || !width || !height) return;
+		const { arms, split, grips } = pose;
+		const { outlets, stance } = exercise;
 		const front = view.canvas.dataset.view === 'front';
-		const s = Math.min((height - 16) / 1.98, width / (front ? 1.36 : 1.98));
-		const originX = width * (front ? .5 : .68);
+		const projectionWidth = grips ? (front ? 1.92 : 2.34) : (front ? 1.36 : 1.98);
+		const s = Math.min((height - 16) / 1.98, width / projectionWidth);
+		const originX = width * (front ? .5 : grips ? .43 : .68);
 		const originY = height - 12;
 		const xy = ([x, y, z]) => front
 			? [originX + x * s, originY - (y - z * .025) * s]
@@ -119,33 +99,45 @@
 			oval(b, endRadius, endRadius, fill);
 		}
 
-		if (front) {
-			line([[-.66, 0, .17], [.66, 0, .17]], c.rule, 1);
-		} else {
+		if (!front && !grips) {
 			line([[-.32, 0, 1.78], [-.32, 0, -.36]], c.rule, 1);
 			line([[.29, 0, 1.78], [.29, 0, -.36]], c.rule, 1);
 			for (const depth of [1.65, 1.18, .71, .24, -.23]) {
 				line([[-.40, 0, depth], [.40, 0, depth]], c.rule, 1);
 			}
-			const rear = 1.59;
-			const near = 1.43;
-			shape([[-.15, .02, rear + .14], [.15, .02, rear + .14], [.15, .02, near - .12], [-.15, .02, near - .12]], c.rack, c.edge);
-			shape([[-.063, 0, near], [.063, 0, near], [.063, 1.94, near], [-.063, 1.94, near]], c.rack, c.metal);
-			shape([[.063, 0, near], [.063, 0, rear], [.063, 1.94, rear], [.063, 1.94, near]], c.edge, c.metal);
-			shape([[-.063, 1.94, near], [.063, 1.94, near], [.063, 1.94, rear], [-.063, 1.94, rear]], c.rack, c.metal);
-			for (let row = 1; row <= 25; row++) oval([0, row * .073, near - .002], .012, .012, c.metal);
-			ctx.setLineDash([3, 4]);
-			line([[0, 1.57, 1.28], [0, 1.57, .72]], c.metal, .8);
-			ctx.setLineDash([]);
-			shape([[-.088, 1.485, near - .014], [.088, 1.485, near - .014], [.088, 1.66, near - .014], [-.088, 1.66, near - .014]], c.edge, c.metal);
+		} else {
+			const span = grips ? .87 : .66;
+			line([[-span, 0, .20], [span, 0, .20]], c.rule, 1);
+		}
+
+		function drawRack(outlet) {
+			const [x, y, z] = outlet;
+			const depthDirection = grips ? -1 : 1;
+			const near = z + depthDirection * .08;
+			const rear = near + depthDirection * .16;
+			const postHeight = 1.97;
+			shape([[x - .15, .02, rear + depthDirection * .12], [x + .15, .02, rear + depthDirection * .12],
+				[x + .15, .02, near - depthDirection * .12], [x - .15, .02, near - depthDirection * .12]], c.rack, c.edge);
+			shape([[x - .063, 0, near], [x + .063, 0, near], [x + .063, postHeight, near], [x - .063, postHeight, near]], c.rack, c.metal);
+			if (!front) {
+				shape([[x + .063, 0, near], [x + .063, 0, rear], [x + .063, postHeight, rear], [x + .063, postHeight, near]], c.edge, c.metal);
+				shape([[x - .063, postHeight, near], [x + .063, postHeight, near], [x + .063, postHeight, rear], [x - .063, postHeight, rear]], c.rack, c.metal);
+			}
+			for (let row = 1; row <= 25; row++) oval([x, row * .073, near], .012, .012, c.metal);
+			const trolleyZ = near - depthDirection * .014;
+			shape([[x - .088, y - .085, trolleyZ], [x + .088, y - .085, trolleyZ],
+				[x + .088, y + .085, trolleyZ], [x - .088, y + .085, trolleyZ]], c.edge, c.metal);
 			oval(outlet, .047, .047, c.ink);
 			oval(outlet, .026, .026, c.rack);
 		}
+		const cableWidth = Math.max(1.15, s * .011);
+		if (!front || grips) outlets.forEach(drawRack);
+		if (grips) outlets.forEach((outlet, index) => line([outlet, grips[index]], c.ink, cableWidth));
 
 		for (const side of [-1, 1]) {
 			const far = !front && side === -1;
 			const pants = far ? c.far : c.shoe;
-			const shift = side === 1 ? .106 : -.075;
+			const shift = stance[side === 1 ? 1 : 0];
 			const hip = [side * .109, .903, -.035];
 			const knee = [side * .145, .475, shift + .071];
 			const ankle = [side * .156, .079, shift];
@@ -154,7 +146,6 @@
 			segment([side * .157, .043, shift - .043], [side * .173, .038, shift + .132], .033, .032, c.ink);
 		}
 
-		const { arms, split } = pose(movement);
 		function arm({ shoulder, elbow, hand }, far) {
 			const skin = far ? c.far : c.skin;
 			const sleeve = add(shoulder, scale(sub(elbow, shoulder), .29));
@@ -185,25 +176,32 @@
 		}
 		arm(arms[1], false);
 
-		if (!front) line([outlet, split], c.ink, Math.max(1.15, s * .011));
-		for (const { hand } of arms) {
-			line([split, hand], c.bg, Math.max(3.6, s * .042));
-			line([split, hand], c.rope, Math.max(2.5, s * .027));
+		if (split && !front) line([outlets[0], split], c.ink, cableWidth);
+		for (const [index, { hand }] of arms.entries()) {
+			if (split) {
+				line([split, hand], c.bg, Math.max(3.6, s * .042));
+				line([split, hand], c.rope, Math.max(2.5, s * .027));
+			} else {
+				const upperGrip = add(hand, [0, .035, 0]);
+				const lowerGrip = add(hand, [0, -.035, 0]);
+				line([upperGrip, grips[index], lowerGrip, upperGrip], c.rope, Math.max(1.6, s * .018));
+			}
 			oval(hand, .035, .036, c.ink);
 			oval(hand, .022, .025, c.skin);
 		}
-		oval(split, .021, .021, c.rope);
+		if (split) oval(split, .021, .021, c.rope);
 	}
 
 	function redraw() {
-		const pull = Math.sin(Math.PI * progress) ** 2;
-		for (const view of views) draw(view, pull);
+		const movement = Math.sin(Math.PI * progress) ** 2;
+		const pose = exercise.pose(movement, exercise.outlets);
+		for (const view of views) draw(view, pose);
 	}
 
 	function update(value) {
 		progress = value;
 		const phase = value === 0 ? 'Start' : value === 1 ? 'Rep complete' :
-			Math.abs(value - .5) <= .07 ? 'Rope at face' : value < .5 ? 'Pull' : 'Return';
+			Math.abs(value - .5) <= .07 ? exercise.finish : value < .5 ? exercise.action : 'Return';
 		if (phaseLabel.textContent !== phase) phaseLabel.textContent = phase;
 		slider.value = Math.round(progress * 100);
 		slider.setAttribute('aria-valuetext', `${phase}, ${slider.value}%`);
@@ -246,6 +244,18 @@
 		update(value);
 		stop();
 	});
+	function selectExercise() {
+		exercise = exercises[choice.value];
+		setup.textContent = exercise.setup;
+		for (const { canvas } of views) {
+			const angle = canvas.dataset.view === 'front' ? 'Front view' : 'Cable-side view';
+			canvas.setAttribute('aria-label', `${angle}. ${exercise.description}`);
+		}
+		status.textContent = '';
+		update(0);
+		stop();
+	}
+	choice.addEventListener('change', selectExercise);
 	reduced.addEventListener('change', stop);
 
 	function resize() {
@@ -265,6 +275,5 @@
 	new ResizeObserver(resize).observe(root);
 	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', resize);
 	resize();
-	update(0);
-	stop();
+	selectExercise();
 })();
